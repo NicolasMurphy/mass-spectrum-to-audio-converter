@@ -15,6 +15,7 @@ test:
 	docker compose exec -T app python -m pytest tests/ -v -s --cov=. --cov-report=term-missing
 
 playwright:
+	docker compose up -d --build --wait app
 	cd tests/playwright && npm run test
 
 lint-api:

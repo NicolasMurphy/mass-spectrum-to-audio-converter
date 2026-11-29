@@ -7,7 +7,7 @@ export default defineConfig({
   // engines. 10s gives webkit/mobile headroom without masking real failures.
   expect: { timeout: 10000 },
   use: {
-    baseURL: "http://localhost:5173",
+    baseURL: "http://localhost:5001",
     screenshot: "only-on-failure",
     video: "on-first-retry",
     trace: "on-first-retry",
@@ -25,6 +25,6 @@ export default defineConfig({
 
     { name: "tablet", testIgnore: "api*.spec.ts", use: { ...devices["iPad Pro 11"] } },
 
-    { name: "api", testMatch: "api*.spec.ts", use: { baseURL: "http://localhost:5001" } },
+    { name: "api", testMatch: "api*.spec.ts" },
   ],
 });

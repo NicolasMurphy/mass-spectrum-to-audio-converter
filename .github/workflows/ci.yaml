@@ -41,7 +41,7 @@ jobs:
           npx playwright install --with-deps
 
       - name: Start services
-        run: docker compose up -d --wait
+        run: docker compose up -d --wait app
 
       - name: Run backend tests
         run: docker compose exec -T app python -m pytest tests/ -v --cov=. --cov-report=term-missing

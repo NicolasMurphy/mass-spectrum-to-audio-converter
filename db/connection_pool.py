@@ -9,7 +9,7 @@ from psycopg2.extensions import connection, cursor
 
 load_dotenv()
 
-connection_pool: psycopg2.pool.SimpleConnectionPool | None = None
+connection_pool: psycopg2.pool.ThreadedConnectionPool | None = None
 
 
 def init_pool(config: dict[str, Any] | None = None) -> None:
@@ -30,7 +30,7 @@ def init_pool(config: dict[str, Any] | None = None) -> None:
             "port": int(os.getenv("DB_PORT", 5432)),
         }
 
-    connection_pool = psycopg2.pool.SimpleConnectionPool(**config)
+    connection_pool = psycopg2.pool.ThreadedConnectionPool(**config)
 
 
 def get_connection() -> connection:

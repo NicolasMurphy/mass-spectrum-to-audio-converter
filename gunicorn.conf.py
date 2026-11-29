@@ -5,7 +5,8 @@ from gunicorn.workers.base import Worker
 
 bind = "0.0.0.0:5000"
 workers = int(os.environ.get("GUNICORN_WORKERS", 1))
-worker_class = "sync"
+worker_class = "gthread"
+threads = 4  # keep <= DB pool maxconn (5)
 preload_app = True
 accesslog = "-"
 
