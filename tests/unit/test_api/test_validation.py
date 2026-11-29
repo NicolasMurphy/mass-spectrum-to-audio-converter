@@ -4,6 +4,7 @@ from api.validation import (
     RenderCostExceeded,
     validate_algorithm,
     validate_and_parse_parameters,
+    validate_peak_options,
     validate_render_cost,
     validate_spectrum_peaks,
     validate_spectrum_text_range,
@@ -570,3 +571,36 @@ def test_validate_render_cost_hq_factor_tips_over_budget():
 
 def test_render_cost_exceeded_is_value_error():
     assert issubclass(RenderCostExceeded, ValueError)
+
+
+# Validate peak options tests
+
+
+def test_validate_peak_options_defaults_to_none():
+    assert validate_peak_options({}) == {
+        "min_peaks": None,
+        "max_peaks": None,
+        "top_peaks": None,
+    }
+
+
+def test_validate_peak_options_allows_equal_range_and_smaller_top_peaks():
+    args = {"min_peaks": "12", "max_peaks": "12", "top_peaks": "1"}
+
+    assert validate_peak_options(args) == {
+        "min_peaks": 12,
+        "max_peaks": 12,
+        "top_peaks": 1,
+    }
+
+
+@pytest.mark.parametrize("name", ["min_peaks", "max_peaks", "top_peaks"])
+@pytest.mark.parametrize("value", ["", "0", "-1", "+5", "1.5", "1_0", " 5", "abc", "²"])
+def test_validate_peak_options_rejects_invalid_numbers(name, value):
+    with pytest.raises(ValueError, match=f"{name} must be a positive integer."):
+        validate_peak_options({name: value})
+
+
+def test_validate_peak_options_rejects_reversed_range():
+    with pytest.raises(ValueError, match="min_peaks cannot be greater than max_peaks"):
+        validate_peak_options({"min_peaks": "10", "max_peaks": "9"})

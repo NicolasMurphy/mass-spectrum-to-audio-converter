@@ -16,6 +16,7 @@ from api import (
     generate_audio_with_data,
     history,
     popular,
+    random_compound,
 )
 from db import init_pool
 
@@ -50,7 +51,10 @@ if __name__ != "__main__":
     logging.getLogger().handlers = gunicorn_logger.handlers
     logging.getLogger().setLevel(gunicorn_logger.level)
 
-CORS(app, resources={r"^/(massbank|custom|history|popular)(/.*)?$": {"origins": "*"}})
+CORS(
+    app,
+    resources={r"^/(massbank|custom|history|popular|random)(/.*)?$": {"origins": "*"}},
+)
 
 
 def client_ip_key() -> str:
@@ -105,6 +109,7 @@ app.route("/custom/<algorithm>", methods=["POST"])(
     audio_limit(generate_audio_with_custom_data)
 )
 app.route("/popular", methods=["GET"])(history_limit(popular))
+app.route("/random", methods=["GET"])(history_limit(random_compound))
 
 
 @app.route("/<path:path>")

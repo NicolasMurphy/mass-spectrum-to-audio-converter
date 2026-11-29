@@ -18,7 +18,11 @@ from .queries import (
     get_search_history,
     log_search,
 )
-from .render_massbank_queries import CompoundData, get_massbank_peaks
+from .render_massbank_queries import (
+    CompoundData,
+    get_massbank_peaks,
+    get_random_compound_name,
+)
 
 __all__ = [
     "CompoundData",
@@ -29,6 +33,7 @@ __all__ = [
     "get_db_cursor",
     "get_massbank_peaks",
     "get_popular_compounds",
+    "get_random_compound_name",
     "get_search_history",
     "init_pool",
     "log_search",

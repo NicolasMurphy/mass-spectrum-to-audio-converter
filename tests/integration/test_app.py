@@ -1,6 +1,8 @@
 import pytest
 
+from api import routes
 from app import app
+from db import get_db_cursor
 
 
 @pytest.fixture
@@ -366,3 +368,102 @@ def test_custom_rejects_non_string_spectrum_text(client):
     assert response.status_code == 400
     data = response.get_json()
     assert data["error"] == "spectrum_text must be a string"
+
+
+# random tests
+
+
+@pytest.mark.parametrize("algorithm", ["linear", "inverse", "modulo"])
+def test_random_matches_massbank(client, algorithm):
+    response = client.get(f"/random?algorithm={algorithm}&max_peaks=500")
+    assert response.status_code == 200
+    assert response.headers["Cache-Control"] == "no-store"
+
+    data = response.get_json()
+    assert data["peak_count"] == len(data["spectrum"])
+
+    generated = client.post(
+        f"/massbank/{algorithm}", json={"compound": data["compound"], "duration": 0.01}
+    ).get_json()
+
+    for key in ("compound", "accession", "algorithm", "parameters"):
+        assert data[key] == generated[key]
+
+    def by_mz_and_intensity(peak):
+        return peak["mz"], peak["intensity"]
+
+    assert sorted(data["spectrum"], key=by_mz_and_intensity) == sorted(
+        generated["spectrum"], key=by_mz_and_intensity
+    )
+
+
+def test_random_defaults_to_linear(client):
+    data = client.get("/random").get_json()
+
+    assert data["algorithm"] == "linear"
+    assert data["parameters"] == {"offset": 300.0}
+
+
+def test_random_top_peaks_trims_after_picking(client):
+    data = client.get("/random?min_peaks=12&top_peaks=12").get_json()
+
+    assert data["peak_count"] >= 12
+    assert len(data["spectrum"]) == 12
+    assert max(peak["amplitude_linear"] for peak in data["spectrum"]) == 1
+    mz_values = [peak["mz"] for peak in data["spectrum"]]
+    assert mz_values == sorted(mz_values)
+
+
+def test_random_has_no_side_effects(client, monkeypatch):
+    def fail(*args, **kwargs):
+        raise AssertionError("/random must not log, notify or render")
+
+    for name in (
+        "log_search",
+        "notify_audio_generated_async",
+        "notify_station_async",
+        "generate_combined_wav_bytes_and_data",
+    ):
+        monkeypatch.setattr(routes, name, fail)
+
+    def history_rows():
+        with get_db_cursor() as cursor:
+            cursor.execute("SELECT COUNT(*) FROM search_history")
+            return cursor.fetchone()[0]
+
+    before = history_rows()
+    assert client.get("/random").status_code == 200
+    assert history_rows() == before
+
+
+@pytest.mark.parametrize(
+    ("query", "error"),
+    [
+        ("algorithm=fourier", "Unsupported algorithm"),
+        ("min_peaks=abc", "min_peaks must be a positive integer."),
+        ("top_peaks=0", "top_peaks must be a positive integer."),
+        ("min_peaks=10&max_peaks=9", "min_peaks cannot be greater than max_peaks."),
+    ],
+)
+def test_random_rejects_invalid_options(client, query, error):
+    response = client.get(f"/random?{query}")
+
+    assert response.status_code == 400
+    assert response.headers["Cache-Control"] == "no-store"
+    assert error in response.get_json()["error"]
+
+
+def test_random_without_a_match_returns_404(client):
+    response = client.get("/random?min_peaks=352&max_peaks=352")
+
+    assert response.status_code == 404
+    assert response.headers["Cache-Control"] == "no-store"
+    assert response.get_json() == {"error": "No compound matches these filters"}
+
+
+def test_random_allows_cross_origin_requests(client):
+    response = client.get(
+        "/random?min_peaks=abc", headers={"Origin": "https://example.com"}
+    )
+
+    assert response.headers["Access-Control-Allow-Origin"] == "https://example.com"

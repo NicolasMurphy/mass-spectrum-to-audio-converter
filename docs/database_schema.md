@@ -1,6 +1,6 @@
 # Mass Spectrum Database Schema
 
-This document covers how the backend uses the `mass_spectrum_db` database hosted on Render. The database has four tables, but the current code only uses three of them. Only the `search_history` table gets written to - everything else is read-only.
+This document covers how the backend uses the `mass_spectrum_db` database hosted on Render. The database has six tables, but the current code only uses five of them. Only the `search_history` table gets written to - everything else is read-only.
 
 ## Active tables and indexes
 
@@ -16,6 +16,28 @@ These tables and indexes are referenced by the backend to serve requests. Unused
 **Used index**
 
 - `idx_compound_accessions_name_lower` - B-tree index on `lower(compound_name)`. The backend performs case-insensitive equality searches for compounds using this index.
+
+### `accession_peak_counts`
+
+| Column      | Type          | Nullable | Notes                                                      |
+| ----------- | ------------- | -------- | ---------------------------------------------------------- |
+| `accession` | `varchar(50)` | No       | Primary key.                                               |
+| `peaks`     | `bigint`      | Yes      | Number of distinct peaks with an intensity greater than 0. |
+
+Built by `001_accession_peak_counts.sql`. Compound lookups use it to choose the accession with the most peaks.
+
+**Used index**
+
+- Primary key `accession_peak_counts_pkey` on `accession`.
+
+### `random_compounds`
+
+| Column          | Type           | Nullable | Notes                                                                           |
+| --------------- | -------------- | -------- | ------------------------------------------------------------------------------- |
+| `compound_name` | `varchar(500)` | No       | One row per compound name, ignoring case. Names with edge spaces are left out.  |
+| `peaks`         | `bigint`       | No       | Peak count of the accession that a lookup of this name returns.                 |
+
+Contains 34,489 prebuilt rows, loaded by `002_random_compounds.sql`. `/random` picks from this table, then uses the normal compound lookup. Rebuild it if the compound or spectrum data changes. It has no indexes.
 
 ### `search_history`
 
