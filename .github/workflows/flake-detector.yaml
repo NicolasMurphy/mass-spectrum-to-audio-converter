@@ -49,7 +49,7 @@ jobs:
           npx playwright install --with-deps
 
       - name: Start services
-        run: docker compose up -d --wait
+        run: docker compose up -d --wait app
 
       - name: Parse comment args
         env:
