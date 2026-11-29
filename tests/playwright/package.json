@@ -6,7 +6,7 @@
     "detect-flakes": "node scripts/detect-flakes.mjs"
   },
   "devDependencies": {
-    "@playwright/test": "1.61.0",
+    "@playwright/test": "1.65.1",
     "@types/node": "^25.5.0"
   }
 }
