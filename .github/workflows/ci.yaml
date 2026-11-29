@@ -7,9 +7,13 @@ on:
     branches: [main]
 
 jobs:
-  test:
+  test-shard:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     steps:
       - uses: actions/checkout@v6
 
@@ -44,17 +48,18 @@ jobs:
         run: docker compose up -d --wait app
 
       - name: Run backend tests
+        if: matrix.shard == 1
         run: docker compose exec -T app python -m pytest tests/ -v --cov=. --cov-report=term-missing
 
       - name: Run Playwright tests
         working-directory: tests/playwright
-        run: npm run test
+        run: npm run test -- --shard=${{ matrix.shard }}/2
 
       - name: Upload Playwright report
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: tests/playwright/playwright-report/
           retention-days: 30
 
@@ -62,10 +67,20 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: playwright-test-results
+          name: playwright-test-results-${{ matrix.shard }}
           path: tests/playwright/test-results/
           retention-days: 30
 
       - name: Cleanup
         if: always()
         run: docker compose down -v
+
+  # always(): a skipped required check counts as passing
+  test:
+    needs: test-shard
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check shard results
+        run: test "${{ needs.test-shard.result }}" = "success"
