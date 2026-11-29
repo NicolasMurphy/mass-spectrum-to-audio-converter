@@ -18,6 +18,8 @@ servers:
 tags:
   - name: Audio Generation
     description: Generate audio from mass spectrum data
+  - name: Compounds
+    description: Find compounds and their mapped peaks
   - name: Stats
     description: Recently and frequently generated compounds
 
@@ -185,6 +187,111 @@ paths:
           $ref: "#/components/responses/RequestTooLarge"
         "422":
           $ref: "#/components/responses/RenderTooExpensive"
+        "429":
+          $ref: "#/components/responses/RateLimit"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+  /random:
+    get:
+      operationId: getRandomCompound
+      tags: [Compounds]
+      summary: Random compound
+      description: |
+        Returns a random compound and its peaks, mapped with the algorithm's default
+        parameters. Each matching compound name is equally likely, ignoring case. The
+        returned name can be used with `/massbank/{algorithm}`.
+
+        `min_peaks` and `max_peaks` limit which compounds can be picked. `top_peaks` only
+        limits how many of the chosen compound's peaks are returned. For example,
+        `min_peaks=12&max_peaks=12` picks a compound with exactly 12 peaks, while
+        `min_peaks=12&top_peaks=12` returns the 12 strongest peaks of a compound with at
+        least 12.
+
+        No audio is generated, and the compound isn't added to `/history` or `/popular`.
+      parameters:
+        - name: algorithm
+          in: query
+          required: false
+          description: Algorithm used to map the peaks.
+          schema:
+            type: string
+            enum: [linear, inverse, modulo]
+            default: linear
+        - name: min_peaks
+          in: query
+          required: false
+          description: Only pick compounds with at least this many peaks.
+          schema:
+            type: integer
+            minimum: 1
+        - name: max_peaks
+          in: query
+          required: false
+          description: Only pick compounds with at most this many peaks. Can't be less than `min_peaks`.
+          schema:
+            type: integer
+            minimum: 1
+        - name: top_peaks
+          in: query
+          required: false
+          description: |
+            Only return this many of the strongest peaks, in m/z order. If peaks have the
+            same intensity, those with lower m/z are kept first. If the compound has fewer
+            peaks, all of them are returned. Amplitudes don't change.
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "200":
+          description: A random compound
+          headers:
+            Cache-Control:
+              description: Always `no-store`.
+              schema:
+                type: string
+                example: no-store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RandomCompoundResponse"
+              example:
+                compound: Caffeine
+                accession: MSBNK-Waters-WA000948
+                algorithm: linear
+                parameters:
+                  offset: 300.0
+                peak_count: 107
+                spectrum:
+                  - amplitude_db: 0.0
+                    amplitude_linear: 1.0
+                    frequency: 423.0
+                    intensity: 999.0
+                    mz: 123.0
+        "400":
+          description: Invalid algorithm or peak option
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                invalidAlgorithm:
+                  value:
+                    error: "Unsupported algorithm: 'fourier'. Must be 'linear', 'inverse', or 'modulo'"
+                invalidPeakOption:
+                  value:
+                    error: min_peaks must be a positive integer.
+                invalidPeakRange:
+                  value:
+                    error: min_peaks cannot be greater than max_peaks.
+        "404":
+          description: No compound matches the filters
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: No compound matches these filters
         "429":
           $ref: "#/components/responses/RateLimit"
         "500":
@@ -474,6 +581,36 @@ components:
             hq:
               type: boolean
               description: Whether HQ (float32 WAV) output was used.
+
+    RandomCompoundResponse:
+      type: object
+      required: [compound, accession, algorithm, parameters, peak_count, spectrum]
+      properties:
+        compound:
+          type: string
+          description: Compound name from MassBank.
+        accession:
+          type: string
+          description: MassBank accession for the returned spectrum.
+        algorithm:
+          type: string
+          enum: [linear, inverse, modulo]
+          description: Algorithm used to map the peaks.
+        parameters:
+          description: Default parameters used for the mapping.
+          oneOf:
+            - $ref: "#/components/schemas/LinearParams"
+            - $ref: "#/components/schemas/InverseParams"
+            - $ref: "#/components/schemas/ModuloParams"
+        peak_count:
+          type: integer
+          minimum: 1
+          description: Number of peaks in the full spectrum, before `top_peaks` is applied.
+        spectrum:
+          type: array
+          description: Mapped peaks in m/z order.
+          items:
+            $ref: "#/components/schemas/SpectrumPoint"
 
     Error:
       type: object

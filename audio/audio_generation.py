@@ -109,6 +109,11 @@ def transform_spectrum(
     return transformed_data
 
 
+def strongest_peaks(peaks: list[TransformedPeak], count: int) -> list[TransformedPeak]:
+    strongest = sorted(peaks, key=lambda peak: (-peak["intensity"], peak["mz"]))
+    return sorted(strongest[:count], key=lambda peak: peak["mz"])
+
+
 def generate_combined_wav_bytes_and_data(
     spectrum_data: Spectrum,
     offset: float = 300,

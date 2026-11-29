@@ -9,6 +9,7 @@ from .routes import (
     generate_audio_with_data,
     history,
     popular,
+    random_compound,
 )
 from .validation import (
     AudioParameters,
@@ -25,6 +26,7 @@ __all__ = [
     "generate_audio_with_data",
     "history",
     "popular",
+    "random_compound",
     "validate_algorithm",
     "validate_and_parse_parameters",
     "validate_spectrum_text_range",

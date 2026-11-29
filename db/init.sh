@@ -31,6 +31,7 @@ kill $PROGRESS_PID 2>/dev/null || true
 
 echo "Building derived tables..."
 psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" -f /migrations/001_accession_peak_counts.sql
+psql -v ON_ERROR_STOP=1 --single-transaction --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" -f /migrations/002_random_compounds.sql
 
 echo "🎉 Database initialization complete!"
 echo "Note: Some permission errors at the end are normal and can be ignored"

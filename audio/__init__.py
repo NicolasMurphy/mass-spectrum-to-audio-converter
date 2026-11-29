@@ -10,6 +10,7 @@ from .audio_generation import (
     generate_combined_wav_bytes_and_data,
     generate_sine_wave,
     parse_spectrum_text,
+    strongest_peaks,
     transform_spectrum,
 )
 from .frequency_algorithms import (
@@ -27,5 +28,6 @@ __all__ = [
     "mz_to_frequency_linear",
     "mz_to_frequency_modulo",
     "parse_spectrum_text",
+    "strongest_peaks",
     "transform_spectrum",
 ]

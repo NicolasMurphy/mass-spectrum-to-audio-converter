@@ -1,4 +1,5 @@
 import math
+from collections.abc import Mapping
 from typing import Any, Literal, TypedDict, cast, overload
 
 
@@ -16,6 +17,12 @@ class AudioParametersBase(TypedDict):
 
 class AudioParameters(AudioParametersBase):
     compound: str
+
+
+class PeakOptions(TypedDict):
+    min_peaks: int | None
+    max_peaks: int | None
+    top_peaks: int | None
 
 
 def validate_algorithm(algorithm: str) -> None:
@@ -145,6 +152,26 @@ def validate_and_parse_parameters(
         return base_params
 
     return cast(AudioParameters, {**base_params, "compound": compound})
+
+
+def parse_peak_count(args: Mapping[str, str], param_name: str) -> int | None:
+    value = args.get(param_name)
+    if value is None:
+        return None
+    if not (value.isascii() and value.isdigit()) or int(value) < 1:
+        raise ValueError(f"{param_name} must be a positive integer.")
+    return int(value)
+
+
+def validate_peak_options(args: Mapping[str, str]) -> PeakOptions:
+    min_peaks = parse_peak_count(args, "min_peaks")
+    max_peaks = parse_peak_count(args, "max_peaks")
+    top_peaks = parse_peak_count(args, "top_peaks")
+
+    if min_peaks is not None and max_peaks is not None and min_peaks > max_peaks:
+        raise ValueError("min_peaks cannot be greater than max_peaks.")
+
+    return {"min_peaks": min_peaks, "max_peaks": max_peaks, "top_peaks": top_peaks}
 
 
 def validate_spectrum_text_range(text: str) -> None:

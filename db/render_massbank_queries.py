@@ -22,7 +22,7 @@ def get_massbank_peaks(compound_name: str) -> CompoundData:
         FROM compound_accessions ca
         JOIN accession_peak_counts apc ON apc.accession = ca.accession
         WHERE LOWER(ca.compound_name) = LOWER(%s)
-        ORDER BY apc.peaks DESC, ca.accession
+        ORDER BY apc.peaks DESC, ca.accession, ca.compound_name
         LIMIT 1
         """
 
@@ -54,3 +54,23 @@ def get_massbank_peaks(compound_name: str) -> CompoundData:
             "accession": accession,
             "compound_name": compound_actual,
         }
+
+
+def get_random_compound_name(
+    min_peaks: int | None = None, max_peaks: int | None = None
+) -> str | None:
+    with get_db_cursor() as cursor:
+        cursor.execute(
+            """
+            SELECT compound_name
+            FROM random_compounds
+            WHERE (%(min_peaks)s IS NULL OR peaks >= %(min_peaks)s)
+            AND (%(max_peaks)s IS NULL OR peaks <= %(max_peaks)s)
+            ORDER BY random()
+            LIMIT 1
+            """,
+            {"min_peaks": min_peaks, "max_peaks": max_peaks},
+        )
+        row = cursor.fetchone()
+
+    return row[0] if row else None

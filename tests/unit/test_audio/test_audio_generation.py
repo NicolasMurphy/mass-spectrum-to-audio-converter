@@ -5,6 +5,7 @@ from scipy.io.wavfile import read as wav_read
 from audio import (
     generate_combined_wav_bytes_and_data,
     generate_sine_wave,
+    strongest_peaks,
     transform_spectrum,
 )
 
@@ -59,6 +60,13 @@ def test_transform_spectrum_scales_amplitudes_and_keeps_order():
 def test_transform_spectrum_rejects_unknown_algorithm():
     with pytest.raises(ValueError, match="Unknown algorithm: fourier"):
         transform_spectrum([(100, 1)], algorithm="fourier")
+
+
+def test_strongest_peaks_breaks_ties_by_mz_and_returns_mz_order():
+    peaks = transform_spectrum([(400, 5), (100, 1), (300, 5), (200, 10)])
+
+    assert [peak["mz"] for peak in strongest_peaks(peaks, 2)] == [200, 300]
+    assert [peak["mz"] for peak in strongest_peaks(peaks, 10)] == [100, 200, 300, 400]
 
 
 def test_non_positive_frequencies_are_silent_but_returned():

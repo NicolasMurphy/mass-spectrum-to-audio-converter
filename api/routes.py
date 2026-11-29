@@ -3,10 +3,16 @@ from typing import Any
 
 from flask import request
 
-from audio import generate_combined_wav_bytes_and_data, parse_spectrum_text
+from audio import (
+    generate_combined_wav_bytes_and_data,
+    parse_spectrum_text,
+    strongest_peaks,
+    transform_spectrum,
+)
 from db import (
     get_massbank_peaks,
     get_popular_compounds,
+    get_random_compound_name,
     get_search_history,
     log_search,
 )
@@ -17,10 +23,18 @@ from .validation import (
     RenderCostExceeded,
     validate_algorithm,
     validate_and_parse_parameters,
+    validate_peak_options,
     validate_render_cost,
     validate_spectrum_peaks,
     validate_spectrum_text_range,
 )
+
+DEFAULT_ALGORITHM_PARAMETERS: dict[str, dict[str, float]] = {
+    "linear": {"offset": 300.0},
+    "inverse": {"scale": 100000.0, "shift": 1.0},
+    "modulo": {"factor": 10.0, "modulus": 500.0, "base": 100.0},
+}
+NO_STORE = {"Cache-Control": "no-store"}
 
 
 def _algorithm_parameters(
@@ -51,6 +65,39 @@ def popular() -> tuple[dict[str, Any], int]:
     limit = max(1, min(limit, 100))
     popular_data = get_popular_compounds(limit=limit)
     return {"popular": popular_data}, 200
+
+
+def random_compound() -> tuple[dict[str, Any], int, dict[str, str]]:
+    algorithm = request.args.get("algorithm", "linear")
+
+    try:
+        validate_algorithm(algorithm)
+        options = validate_peak_options(request.args)
+    except ValueError as e:
+        return {"error": str(e)}, 400, NO_STORE
+
+    name = get_random_compound_name(options["min_peaks"], options["max_peaks"])
+    if name is None:
+        return {"error": "No compound matches these filters"}, 404, NO_STORE
+
+    compound_data = get_massbank_peaks(name)
+    parameters = DEFAULT_ALGORITHM_PARAMETERS[algorithm]
+    peaks = transform_spectrum(
+        compound_data["spectrum"], algorithm=algorithm, **parameters
+    )
+    peak_count = len(peaks)
+    if options["top_peaks"] is not None:
+        peaks = strongest_peaks(peaks, options["top_peaks"])
+
+    response_data: dict[str, Any] = {
+        "compound": compound_data["compound_name"],
+        "accession": compound_data["accession"],
+        "algorithm": algorithm,
+        "parameters": parameters,
+        "peak_count": peak_count,
+        "spectrum": peaks,
+    }
+    return response_data, 200, NO_STORE
 
 
 def generate_audio_with_data(algorithm: str) -> tuple[dict[str, Any], int]:
