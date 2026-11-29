@@ -26,11 +26,8 @@ jobs:
           curl -L -o db/mass_spectrum_db.sql \
           https://github.com/NicolasMurphy/mass-spectrum-to-audio-converter/releases/download/2025-08-19/mass_spectrum_db.sql
 
-      - name: Start services
-        run: docker compose up -d --wait
-
-      - name: Run backend tests
-        run: docker compose exec -T app python -m pytest tests/ -v --cov=. --cov-report=term-missing
+      - name: Start database import
+        run: docker compose up -d postgres
 
       - name: Install Node.js
         uses: actions/setup-node@v6
@@ -42,6 +39,12 @@ jobs:
         run: |
           npm ci
           npx playwright install --with-deps
+
+      - name: Start services
+        run: docker compose up -d --wait
+
+      - name: Run backend tests
+        run: docker compose exec -T app python -m pytest tests/ -v --cov=. --cov-report=term-missing
 
       - name: Run Playwright tests
         working-directory: tests/playwright
