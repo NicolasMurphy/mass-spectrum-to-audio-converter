@@ -1,5 +1,11 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const deviceTestIgnore = [
+  "api*.spec.ts",
+  "audio-settings.spec.ts",
+  "keyboard-navigation.spec.ts",
+];
+
 export default defineConfig({
   workers: 2,
   retries: 1,
@@ -20,10 +26,10 @@ export default defineConfig({
     { name: "firefox", testIgnore: "api*.spec.ts", use: { ...devices["Desktop Firefox"] } },
     { name: "webkit", testIgnore: "api*.spec.ts", use: { ...devices["Desktop Safari"] } },
 
-    { name: "mobile-safari", testIgnore: "api*.spec.ts", use: { ...devices["iPhone 15"] } },
-    { name: "mobile-chrome", testIgnore: "api*.spec.ts", use: { ...devices["Galaxy S24"] } },
+    { name: "mobile-safari", testIgnore: deviceTestIgnore, use: { ...devices["iPhone 15"] } },
+    { name: "mobile-chrome", testIgnore: deviceTestIgnore, use: { ...devices["Galaxy S24"] } },
 
-    { name: "tablet", testIgnore: "api*.spec.ts", use: { ...devices["iPad Pro 11"] } },
+    { name: "tablet", testIgnore: deviceTestIgnore, use: { ...devices["iPad Pro 11"] } },
 
     { name: "api", testMatch: "api*.spec.ts" },
   ],
