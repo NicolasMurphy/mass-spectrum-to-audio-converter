@@ -43,31 +43,36 @@ def test_app_error_rolls_back_and_keeps_healthy_connection(monkeypatch):
     pool.putconn.assert_called_once_with(conn, close=False)
 
 
-@pytest.mark.parametrize(
-    "exc_cls",
-    [psycopg2.OperationalError, psycopg2.InterfaceError],
-)
-def test_connection_error_discards_connection(monkeypatch, exc_cls):
+def test_operational_error_on_healthy_connection_reuses_connection(monkeypatch):
+    """Statement timeouts, deadlocks, etc. subclass OperationalError but leave
+    the connection healthy; rollback succeeds and the connection is kept."""
     conn, cur = _make_fake_conn(closed=0)
     pool = MagicMock()
     pool.getconn.return_value = conn
     monkeypatch.setattr(cp, "connection_pool", pool)
 
-    with pytest.raises(exc_cls, match="server closed"), cp.get_db_cursor():
-        raise exc_cls("server closed")
+    with (
+        pytest.raises(psycopg2.OperationalError, match="statement timeout"),
+        cp.get_db_cursor(),
+    ):
+        raise psycopg2.OperationalError("statement timeout")
 
+    conn.rollback.assert_called_once()
     cur.close.assert_called_once()
-    pool.putconn.assert_called_once_with(conn, close=True)
+    pool.putconn.assert_called_once_with(conn, close=False)
 
 
-def test_already_closed_connection_skips_rollback_and_discards(monkeypatch):
-    conn, cur = _make_fake_conn(closed=1)
+def test_closed_connection_skips_rollback_and_preserves_error(monkeypatch):
+    conn, cur = _make_fake_conn(closed=2)
     pool = MagicMock()
     pool.getconn.return_value = conn
     monkeypatch.setattr(cp, "connection_pool", pool)
 
-    with pytest.raises(RuntimeError, match="boom"), cp.get_db_cursor():
-        raise RuntimeError("boom")
+    with (
+        pytest.raises(psycopg2.OperationalError, match="server closed"),
+        cp.get_db_cursor(),
+    ):
+        raise psycopg2.OperationalError("server closed")
 
     conn.rollback.assert_not_called()
     cur.close.assert_called_once()
@@ -85,4 +90,59 @@ def test_failed_rollback_discards_connection_and_preserves_original_error(monkey
     with pytest.raises(ValueError, match="original"), cp.get_db_cursor():
         raise ValueError("original")
 
+    pool.putconn.assert_called_once_with(conn, close=True)
+
+
+def test_cursor_creation_failure_skips_cursor_close_and_discards(monkeypatch):
+    conn, cur = _make_fake_conn(closed=2)
+    conn.cursor.side_effect = psycopg2.InterfaceError("connection already closed")
+    pool = MagicMock()
+    pool.getconn.return_value = conn
+    monkeypatch.setattr(cp, "connection_pool", pool)
+
+    with (
+        pytest.raises(psycopg2.InterfaceError, match="connection already closed"),
+        cp.get_db_cursor(),
+    ):
+        pass
+
+    conn.rollback.assert_not_called()
+    cur.close.assert_not_called()
+    pool.putconn.assert_called_once_with(conn, close=True)
+
+
+def test_commit_failure_on_closed_connection_preserves_error(monkeypatch):
+    conn, cur = _make_fake_conn(closed=0)
+
+    def fail_commit() -> None:
+        conn.closed = 2
+        raise psycopg2.OperationalError("server closed during commit")
+
+    conn.commit.side_effect = fail_commit
+    pool = MagicMock()
+    pool.getconn.return_value = conn
+    monkeypatch.setattr(cp, "connection_pool", pool)
+
+    with (
+        pytest.raises(psycopg2.OperationalError, match="server closed during commit"),
+        cp.get_db_cursor(commit=True),
+    ):
+        pass
+
+    conn.rollback.assert_not_called()
+    cur.close.assert_called_once()
+    pool.putconn.assert_called_once_with(conn, close=True)
+
+
+def test_connection_closed_without_exception_still_discarded(monkeypatch):
+    conn, cur = _make_fake_conn(closed=0)
+    pool = MagicMock()
+    pool.getconn.return_value = conn
+    monkeypatch.setattr(cp, "connection_pool", pool)
+
+    with cp.get_db_cursor():
+        conn.closed = 2
+
+    conn.rollback.assert_not_called()
+    cur.close.assert_called_once()
     pool.putconn.assert_called_once_with(conn, close=True)

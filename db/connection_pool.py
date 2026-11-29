@@ -57,9 +57,7 @@ def get_db_cursor(commit: bool = False) -> Generator[cursor]:
         yield cur
         if commit:
             conn.commit()
-    except Exception as exc:
-        if isinstance(exc, (psycopg2.OperationalError, psycopg2.InterfaceError)):
-            discard = True
+    except Exception:
         if conn is not None:
             if conn.closed:
                 discard = True
