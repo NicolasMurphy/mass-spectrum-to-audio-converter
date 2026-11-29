@@ -1,7 +1,7 @@
 FROM node:22-slim AS frontend-builder
 WORKDIR /app/frontend
 COPY frontend/package*.json ./
-RUN npm ci
+RUN npm ci --no-audit
 COPY frontend/ ./
 
 ARG VITE_API_URL=
