@@ -3,7 +3,6 @@ from collections.abc import Generator
 from contextlib import contextmanager, suppress
 from typing import Any, cast
 
-import psycopg2
 import psycopg2.pool
 from dotenv import load_dotenv
 from psycopg2.extensions import connection, cursor
@@ -40,17 +39,16 @@ def get_connection() -> connection:
     return cast(connection, connection_pool.getconn())  # pyright: ignore[reportUnknownMemberType]
 
 
-def return_connection(conn: connection, *, close: bool = False) -> None:
+def return_connection(conn: connection) -> None:
     if connection_pool is None:
         raise RuntimeError("Connection pool not initialized. Call init_pool() first.")
-    connection_pool.putconn(conn, close=close)  # pyright: ignore[reportUnknownMemberType]
+    connection_pool.putconn(conn)  # pyright: ignore[reportUnknownMemberType]
 
 
 @contextmanager
 def get_db_cursor(commit: bool = False) -> Generator[cursor]:
     conn: connection | None = None
     cur: cursor | None = None
-    discard = False
     try:
         conn = get_connection()
         cur = conn.cursor()
@@ -58,21 +56,15 @@ def get_db_cursor(commit: bool = False) -> Generator[cursor]:
         if commit:
             conn.commit()
     except Exception:
-        if conn is not None:
-            if conn.closed:
-                discard = True
-            else:
-                try:
-                    conn.rollback()
-                except psycopg2.Error:
-                    discard = True
+        if conn:
+            with suppress(psycopg2.Error):
+                conn.rollback()
         raise
     finally:
-        if cur is not None:
-            with suppress(psycopg2.Error):
-                cur.close()
-        if conn is not None:
-            return_connection(conn, close=discard or bool(conn.closed))
+        if cur:
+            cur.close()
+        if conn:
+            return_connection(conn)
 
 
 def close_all_connections() -> None:
