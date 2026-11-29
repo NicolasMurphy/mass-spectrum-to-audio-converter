@@ -24,7 +24,7 @@ PROGRESS_PID=$!
 
 # Import the full database dump (ignore permission errors at the end) (band-aid solution since I forgot to remove permissions when dumping prod db)
 echo "Importing full database dump (this may take a few minutes)..."
-psql -v ON_ERROR_STOP=0 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" < /docker-entrypoint-initdb.d/mass_spectrum_db.sql
+psql -v ON_ERROR_STOP=0 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" < /mass_spectrum_db.sql
 
 # Kill the progress messages
 kill $PROGRESS_PID 2>/dev/null || true
