@@ -94,13 +94,13 @@
     {
       id: 'ms-arch', group: 'mass-spec', num: '②',
       title: 'mass-spec — architecture (prod)', badges: ['Monolith','Render'],
-      cap: "Production on Render: one web service — a monolith serving the SPA, the JSON API, and audio from one process; managed Postgres behind it. Station webhooks fire for both <code>/massbank</code> and <code>/custom</code>; Discord notifications and search logging remain MassBank-only.",
+      cap: "Production on Render: one web service — a monolith serving the SPA, the JSON API, and audio from one process; managed Postgres behind it. Station webhooks fire for both <code>/massbank</code> and <code>/custom</code>; Discord notifications and search logging remain MassBank-only. <code>/random</code> doesn't render audio, log searches or send webhooks.",
       code: `flowchart TB
         browser(["Browser<br/>React 19 · Tone.js"])
         subgraph render["Render · web service (Docker)"]
           direction TB
-          gun["gunicorn · Flask (sync, 1 worker)<br/>ProxyFix · flask-limiter · CORS"]
-          api["routes<br/>POST /massbank/{algo} · /custom/{algo}<br/>GET /history · /popular · static SPA (Vite build)"]
+          gun["gunicorn · Flask (gthread, 1 worker, 4 threads)<br/>ProxyFix · flask-limiter · CORS"]
+          api["routes<br/>POST /massbank/{algo} · /custom/{algo}<br/>GET /random · /history · /popular · static SPA (Vite build)"]
           eng["audio engine<br/>m/z → Hz · sum sines → WAV (numpy/scipy)"]
           pool["psycopg2 pool"]
           snd["webhook senders<br/>(daemon threads)"]
@@ -111,7 +111,9 @@
         pg[("Render Postgres<br/>MassBank database · 6.3M peak rows")]
         disc>"Discord webhook"]
         stn>"station webhook"]
+        picker["generative-station picker"]
         browser <-->|"API request / response"| gun
+        picker <-->|"GET /random / response"| gun
         pool <-->|SQL| pg
         snd -. POST .-> disc
         snd -. POST .-> stn
@@ -137,60 +139,70 @@
     {
       id: 'gs-concept', group: 'generative-station', num: '④',
       title: 'generative-station — conceptual', badges: [],
-      cap: "A piece that plays continuously; a loaded compound becomes a chord, otherwise the voices play random notes.",
+      cap: "A piece that plays continuously. Compounds come from mass-spec, either generated there or picked at random. A loaded compound becomes a chord; otherwise the voices play random notes.",
       code: `flowchart TB
-        evt>"compound event<br/>(from mass-spec)<br/>frequencies + amplitudes"]
+        evt>"compound event<br/>(generated on mass-spec)<br/>frequencies + amplitudes"]
+        pick["random pick from mass-spec<br/>at startup, then every 3–7 min<br/>frequencies + amplitudes"]
         cond{"a compound loaded?"}
         seed["compound as a chord,<br/>base pitch is random"]
         rand["single notes at<br/>random frequencies"]
-        voices["voices play on<br/>swells · plucks · clicks · sweeps · bass · kick"]
+        voices["voices play on<br/>swells · low plucks · plucks · clicks · sweeps<br/>bass · percussion"]
         stream(["continuous live stream"])
         listener(["Listener + visualizer"])
+        tune["call<br/>the strongest peaks, one at a time"]
         evt --> cond
+        pick --> cond
         cond -->|yes| seed
         cond -->|"no / not yet"| rand
         seed --> voices
         rand --> voices
-        voices --> stream --> listener`
+        cond -->|yes| tune
+        voices --> stream --> listener
+        tune --> stream`
     },
     {
       id: 'gs-arch', group: 'generative-station', num: '⑤',
       title: 'generative-station — architecture (prod & dev)', badges: ['Multi-service','Hetzner'],
-      cap: "Four containers on a Hetzner VPS via docker compose. Dev runs the same compose locally (Caddy/TLS only matters in prod).",
+      cap: "Four containers on a Hetzner VPS via docker compose. In prod, Caddy serves the page and proxies the stream. Dev runs the same compose locally, where Icecast also serves both on :8000. Random picks use the live mass-spec API unless <code>RANDOM_PICKS=0</code>.",
       code: `flowchart TB
-        browser(["Browser<br/>&lt;audio&gt; + Three.js"])
+        browser(["Browser<br/>&lt;audio&gt; · WebGPU · Three.js"])
+        ms["mass-spec<br/>API + webhook sender"]
         subgraph vps["Hetzner VPS · docker compose"]
           direction TB
-          caddy["caddy · TLS reverse proxy<br/>:80 · :443 · :443/udp"]
-          picker["picker · Flask sidecar :9000<br/>Bearer auth · validate · debounce 30s"]
+          caddy["caddy · TLS reverse proxy + web player<br/>:80 · :443 · :443/udp"]
+          picker["picker · Flask sidecar :9000<br/>webhook Bearer auth · random picks<br/>validate · debounce 30s"]
           subgraph station["station container"]
             direction TB
             sclang["sclang · piece.scd<br/>OSC in :57120"]
-            scsynth["scsynth · SuperCollider server<br/>the 6 voices (booted in-process)"]
+            scsynth["scsynth · SuperCollider server<br/>7 voices + call (booted in-process)"]
             jackd["jackd · dummy backend, 48 kHz<br/>the JACK bus"]
             ffmpeg["ffmpeg · SC-Encoder client<br/>AAC 128k → adts"]
             sclang -->|"boots + drives"| scsynth
             scsynth -->|"SuperCollider:out"| jackd
             jackd -->|"to SC-Encoder:in"| ffmpeg
           end
-          icecast["icecast :8000<br/>mount /stream (AAC) · serves web player"]
-          caddy -->|"/webhook · /current"| picker
-          caddy -->|"stream + web player"| icecast
+          icecast["icecast :8000<br/>mount /stream (AAC)"]
+          caddy -->|"/webhook · /current · /stats · /visit"| picker
+          caddy -->|"/stream"| icecast
+          picker -->|"listener count + stream start"| icecast
           picker -->|"OSC /compound"| sclang
           ffmpeg -->|"source → /stream"| icecast
         end
         browser <-->|HTTPS| caddy
+        ms -->|"POST /webhook"| caddy
+        picker <-->|"GET /random / response"| ms
         style vps fill:#f3fbf6,stroke:#cbd5e1,color:#475569
         style station fill:#ebf7f0,stroke:#cbd5e1,color:#475569`
     },
     {
       id: 'int-concept', group: 'Integration', num: '⑥',
       title: 'integration — conceptual', badges: [],
-      cap: "Audio generated for a compound on mass-spec seeds generative-station's live pitches; one compound event crosses, nothing else.",
+      cap: "The station gets compounds from mass-spec in two ways: an event when someone generates audio, and a random compound it requests at startup, then every 3–7 minutes. Both seed its live pitches.",
       code: `flowchart LR
         user(["User · generates"])
         subgraph A["mass-spec"]
           a1["turns a spectrum<br/>into sound"]
+          a2["picks a random<br/>compound"]
         end
         subgraph B["generative-station"]
           b1["lets that spectrum<br/>seed the live pitches"]
@@ -198,6 +210,8 @@
         listener(["Listeners"])
         user --> a1
         a1 ==>|"compound event"| b1
+        b1 -. "asks for one" .-> a2
+        a2 ==>|"random compound"| b1
         b1 ==>|"live stream"| listener
         style A fill:#f4f8ff,stroke:#cbd5e1,color:#475569
         style B fill:#f3fbf6,stroke:#cbd5e1,color:#475569`
@@ -205,36 +219,38 @@
     {
       id: 'int-arch', group: 'Integration', num: '⑦',
       title: 'integration — architecture', badges: ['Cross-host','Render → Hetzner'],
-      cap: "Across two hosts: a background thread POSTs the webhook from Render to the VPS, which re-encodes it to OSC for SuperCollider.",
+      cap: "Across two hosts: when someone generates audio, a background thread POSTs the webhook from Render to the VPS. The picker also calls <code>/random</code> at startup, then every 3–7 minutes. It re-encodes both as OSC for SuperCollider.",
       code: `flowchart TB
         gen(["User · generates"])
         aud(["Listeners"])
         subgraph render["Render"]
-          ms["mass-spec · Flask<br/>builds audio + spectrum"]
+          ms["mass-spec · Flask<br/>builds audio + spectrum<br/>picks random compounds"]
           bp["webhook sender<br/>(daemon thread)"]
           ms -. async .-> bp
         end
         subgraph vps["Hetzner VPS · docker compose"]
-          caddy["caddy · TLS"]
-          picker["picker :9000<br/>auth · debounce 30s"]
+          caddy["caddy · TLS<br/>page + proxy"]
+          picker["picker :9000<br/>webhook auth · random picks<br/>debounce 30s"]
           sc["station · SuperCollider → ffmpeg AAC"]
           icecast["icecast :8000"]
           caddy --> picker
           picker -->|"OSC /compound :57120"| sc
           sc --> icecast
+          icecast -->|"/stream"| caddy
         end
-        gen ==>|"POST /massbank/{algo}"| ms
+        gen ==>|"POST /massbank/{algo} or /custom/{algo}"| ms
         ms ==>|"audio"| gen
         bp ==>|"POST /webhook (Bearer)"| caddy
-        icecast ==>|"AAC /stream"| aud
-        aud -. "polls /current (now playing)" .-> caddy
+        picker <-->|"GET /random / response"| ms
+        caddy ==>|"AAC /stream"| aud
+        aud -. "polls /stats (now playing)" .-> caddy
         style render fill:#f4f8ff,stroke:#cbd5e1,color:#475569
         style vps fill:#f3fbf6,stroke:#cbd5e1,color:#475569`
     },
     {
       id: 'seq', group: 'Integration', num: '⑧',
       title: 'integration — request lifecycle', badges: [],
-      cap: "The audio response returns immediately; the webhook fires on a background thread (best-effort: 5s timeout, no retry) and may be debounced.",
+      cap: "The webhook is sent on a background thread, so the audio response doesn't wait for it (best-effort: 5s timeout, no retry). Random picks don't use the webhook. The station changes compound at most once every 30s; if more arrive sooner, the newest is held and applied when the 30s is up.",
       code: `sequenceDiagram
         autonumber
         actor U as User
@@ -244,22 +260,30 @@
         participant S as SuperCollider
         U->>M: POST /massbank/linear
         M->>M: MassBank lookup · synth WAV
-        M-->>U: 200 · audio + spectrum
         M->>T: spawn (fire-and-forget)
+        M-->>U: 200 · audio + spectrum
         T->>P: POST /webhook (Bearer)
         Note over T,P: 5s timeout · no retry
-        P->>P: auth · validate · debounce 30s
-        alt within 30s of last accepted event
-          P-->>T: 200 · debounced
-        else accepted
+        P->>P: auth · validate
+        alt 30s or more since the last change
           P->>S: OSC /compound [name, accession, algo, n, freq…, amp…]
           P-->>T: 200 · ok
-        end`
+        else less than 30s
+          P->>P: hold it (newest wins)
+          P-->>T: 200 · debounced
+          Note over P: when the 30s is up
+          P->>S: OSC /compound (newest held)
+        end
+        Note over M,P: at startup, then every 3–7 min
+        P->>M: GET /random (random mapping · top 100 peaks)
+        M-->>P: 200 · compound + mapped peaks
+        P->>P: drop out-of-range peaks · validate
+        Note over P,S: same 30s rule as above`
     },
     {
       id: 'data', group: 'Integration', num: '⑨',
       title: "integration — data flow", badges: [],
-      cap: "The per-peak data splits two ways: a base64 WAV to the listener, and raw frequencies + amplitudes (top 100 peaks, 20 Hz–20 kHz, out-of-range dropped) over the webhook for the station to re-synthesize.",
+      cap: "Generating audio sends a base64 WAV to the listener, and frequencies + amplitudes to the station over the webhook. <code>/random</code> sends the station mapped peaks without rendering audio. The station gets at most 100 peaks, all within 20 Hz–20 kHz: the webhook drops out-of-range peaks before choosing the strongest 100; for random picks, <code>/random</code> chooses the strongest 100, then the picker drops any out of range.",
       code: `flowchart TB
         d0["(m/z, intensity)<br/><i>MassBank peaks</i>"]
         d1["(frequency Hz, amplitude 0–1)<br/><i>per-peak audio</i>"]
@@ -274,14 +298,17 @@
         end
         subgraph R["to the station"]
           direction TB
-          d2["JSON payload<br/>{ …, frequencies[], amplitudes[] }"]
+          d5["GET /random response<br/>{ …, spectrum[] }"]
+          d2["webhook-format payload<br/>{ …, frequencies[], amplitudes[] }"]
+          d5 -->|"picker: drop out-of-range<br/>+ reshape"| d2
           d3["OSC message<br/>[name, accession, algo, n, freq…, amp…]"]
           d4["synth params<br/><i>pitch = freq · level = amp</i>"]
-          d2 -->|"HTTP → OSC re-encode"| d3
+          d2 -->|"picker: OSC encode"| d3
           d3 -->|"OSCdef in piece.scd"| d4
         end
         d1 -->|"sum sine waves"| wav
-        d1 -->|"_build_payload"| d2
+        d1 -->|"webhook: _build_payload"| d2
+        d1 -->|"/random: strongest 100"| d5
         style L fill:#f4f8ff,stroke:#cbd5e1,color:#475569
         style R fill:#f3fbf6,stroke:#cbd5e1,color:#475569`
     },
