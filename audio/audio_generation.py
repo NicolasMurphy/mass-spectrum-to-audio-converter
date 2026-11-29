@@ -65,6 +65,50 @@ def generate_sine_wave(
     return wave_buffer
 
 
+def transform_spectrum(
+    spectrum_data: Spectrum,
+    algorithm: str = "linear",
+    offset: float = 300,
+    scale: float = 100000,
+    shift: float = 1,
+    factor: float = 10,
+    modulus: float = 500,
+    base: float = 100,
+) -> list[TransformedPeak]:
+    transformed_data: list[TransformedPeak] = []
+
+    # Pre-normalize intensities to prevent huge numbers
+    max_intensity = max(intensity for _, intensity in spectrum_data)
+
+    for mz, intensity in spectrum_data:
+        if algorithm == "linear":
+            freq = mz_to_frequency_linear(mz, offset=offset)
+        elif algorithm == "inverse":
+            freq = mz_to_frequency_inverse(mz, scale=scale, shift=shift)
+        elif algorithm == "modulo":
+            freq = mz_to_frequency_modulo(mz, factor=factor, modulus=modulus, base=base)
+        else:
+            raise ValueError(f"Unknown algorithm: {algorithm}")
+
+        normalized_intensity = intensity / max_intensity
+
+        transformed_data.append(
+            {
+                "mz": mz,
+                "frequency": freq,
+                "intensity": intensity,  # Keep original intensity
+                "amplitude_linear": normalized_intensity,  # 0-1 range
+                "amplitude_db": (
+                    20 * np.log10(normalized_intensity)
+                    if normalized_intensity > 0
+                    else -np.inf
+                ),
+            }
+        )
+
+    return transformed_data
+
+
 def generate_combined_wav_bytes_and_data(
     spectrum_data: Spectrum,
     offset: float = 300,
@@ -91,45 +135,24 @@ def generate_combined_wav_bytes_and_data(
     # Reusable buffer that gets overwritten for each peak
     sine_wave_buffer = np.zeros_like(time_array)
 
-    transformed_data: list[TransformedPeak] = []
+    transformed_data = transform_spectrum(
+        spectrum_data,
+        algorithm=algorithm,
+        offset=offset,
+        scale=scale,
+        shift=shift,
+        factor=factor,
+        modulus=modulus,
+        base=base,
+    )
 
-    # Pre-normalize intensities to prevent huge numbers
-    max_intensity = max(intensity for _, intensity in spectrum_data)
-
-    for mz, intensity in spectrum_data:
-        if algorithm == "linear":
-            freq = mz_to_frequency_linear(mz, offset=offset)
-        elif algorithm == "inverse":
-            freq = mz_to_frequency_inverse(mz, scale=scale, shift=shift)
-        elif algorithm == "modulo":
-            freq = mz_to_frequency_modulo(mz, factor=factor, modulus=modulus, base=base)
-        else:
-            raise ValueError(f"Unknown algorithm: {algorithm}")
-
-        # Normalize intensity to 0-1 range BEFORE generating sine wave
-        normalized_intensity = intensity / max_intensity
-
-        # Store transformation data with the normalized amplitude
-        transformed_data.append(
-            {
-                "mz": mz,
-                "frequency": freq,
-                "intensity": intensity,  # Keep original intensity
-                "amplitude_linear": normalized_intensity,  # 0-1 range
-                "amplitude_db": (
-                    20 * np.log10(normalized_intensity)
-                    if normalized_intensity > 0
-                    else -np.inf
-                ),
-            }
-        )
-
-        if freq <= 0:
+    for peak in transformed_data:
+        if peak["frequency"] <= 0:
             continue
 
         # Generate sine wave using pre-allocated arrays
         sine_wave = generate_sine_wave(
-            freq, normalized_intensity, time_array, sine_wave_buffer
+            peak["frequency"], peak["amplitude_linear"], time_array, sine_wave_buffer
         )
 
         combined_wave += sine_wave
