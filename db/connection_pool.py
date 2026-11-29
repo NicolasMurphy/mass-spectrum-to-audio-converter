@@ -1,6 +1,6 @@
 import os
 from collections.abc import Generator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from typing import Any, cast
 
 import psycopg2.pool
@@ -57,7 +57,8 @@ def get_db_cursor(commit: bool = False) -> Generator[cursor]:
             conn.commit()
     except Exception:
         if conn:
-            conn.rollback()
+            with suppress(psycopg2.Error):
+                conn.rollback()
         raise
     finally:
         if cur:

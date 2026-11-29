@@ -12,3 +12,6 @@ tests/playwright/test-results/
 tests/playwright/playwright-report/
 tests/playwright/playwright/.cache/
 tests/playwright/flake-report.json
+
+# Claude Code local settings
+.claude/settings.local.json

@@ -1,6 +1,6 @@
 [tool.mutmut]
 paths_to_mutate = ["api/validation.py", "audio/"]
-pytest_add_cli_args_test_selection = ["tests/unit"]
+pytest_add_cli_args_test_selection = ["tests/unit/test_api", "tests/unit/test_audio"]
 
 [tool.coverage.run]
 omit = ["tests/*"]
