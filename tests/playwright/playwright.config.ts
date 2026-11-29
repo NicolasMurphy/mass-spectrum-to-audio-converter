@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
-  workers: 1,
+  workers: 2,
   retries: 1,
   // Default 5s is too tight for API calls (audio generation) on slower browser
   // engines. 10s gives webkit/mobile headroom without masking real failures.
