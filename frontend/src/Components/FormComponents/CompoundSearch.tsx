@@ -117,6 +117,7 @@ export default function CompoundSearch({
           disabled={compounds.length === 0}
           className="btn btn-ghost btn-square text-xl"
           title="Random compound (r)"
+          aria-label="Random compound"
           data-random-button="true"
         >
           🎲

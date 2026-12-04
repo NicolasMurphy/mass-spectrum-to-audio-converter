@@ -6,7 +6,7 @@ test.describe("Random Compound", () => {
     page,
     generateButton,
   }) => {
-    const randomButton = page.getByRole("button", { name: "🎲" });
+    const randomButton = page.getByRole("button", { name: "Random compound" });
 
     await randomButton.click();
     await waitForGenerate(page, () => generateButton.click());

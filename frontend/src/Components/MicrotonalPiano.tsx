@@ -183,6 +183,7 @@ export default function MicrotonalPiano({
           }}
           className="btn btn-ghost btn-square text-xl"
           title="Randomize"
+          aria-label="Randomize"
         >
           🎲
         </button>
@@ -230,6 +231,8 @@ export default function MicrotonalPiano({
                 />
                 <input
                   type="range"
+                  aria-label={`${keyLabels[index]} key cents`}
+                  aria-valuetext={centsLabel}
                   min={-2400}
                   max={2400}
                   step={1}

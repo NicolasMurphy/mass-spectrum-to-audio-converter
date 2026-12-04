@@ -5,9 +5,15 @@ export default function AlgorithmSelector({
   onChange,
 }: AlgorithmSelectorProps) {
   return (
-    <fieldset className="form-control mb-4">
+    <fieldset
+      role="radiogroup"
+      aria-labelledby="algorithmLabel"
+      className="form-control mb-4"
+    >
       <div className="label">
-        <span className="label-text font-semibold mb-1">Algorithm</span>
+        <span id="algorithmLabel" className="label-text font-semibold mb-1">
+          Algorithm
+        </span>
       </div>
       <div className="flex flex-col gap-2">
         <label className="flex items-center gap-2 cursor-pointer">

@@ -45,10 +45,14 @@ export default function AudioResultsPanel({
       <div className="collapse collapse-arrow bg-base-200 mt-4 max-w-[440px] mx-auto text-center">
         <input
           type="checkbox"
+          aria-labelledby="keyboardToggleLabel"
           checked={microtonalOpen}
           onChange={() => setMicrotonalOpen(!microtonalOpen)}
         />
-        <div className="collapse-title font-medium text-center after:!right-[calc(50%-80px)]">
+        <div
+          id="keyboardToggleLabel"
+          className="collapse-title font-medium text-center after:!right-[calc(50%-80px)]"
+        >
           {microtonalOpen ? "Standard Keyboard" : "Microtonal Keyboard"}
         </div>
         <div className="collapse-content">
