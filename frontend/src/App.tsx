@@ -1,4 +1,5 @@
 import "./App.css";
+import * as Tone from "tone";
 import { useSearchHistory } from "./hooks/useSearchHistory";
 import { usePopularCompounds } from "./hooks/usePopularCompounds";
 import { useFormParams } from "./hooks/useFormParams";
@@ -37,6 +38,7 @@ function App() {
   useGlobalHotkeys();
 
   const handleSubmit = () => {
+    void Tone.start();
     audio.generate(formState);
   };
 
