@@ -26,6 +26,25 @@ test.describe("Compound Search Errors", () => {
     await expect(page.getByText("Error: No records found")).toBeVisible();
   });
 
+  test("shows the status code when the error response is not JSON", async ({
+    page,
+    compoundInput,
+    generateButton,
+  }) => {
+    await page.route("**/massbank/**", (route) =>
+      route.fulfill({
+        status: 502,
+        contentType: "text/html",
+        body: "<html><body>Bad Gateway</body></html>",
+      })
+    );
+
+    await compoundInput.fill("caffeine");
+    await generateButton.click();
+
+    await expect(page.getByText("Error: Request failed (502)")).toBeVisible();
+  });
+
   test("clears previous spectrum when replacement search fails", async ({
     page,
     compoundInput,
