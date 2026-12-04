@@ -1,3 +1,5 @@
+import re
+
 import pytest
 
 from api.validation import (
@@ -287,6 +289,30 @@ def test_validate_and_parse_parameters_hq_false():
     data = {"compound": "caffeine", "hq": False}
     result = validate_and_parse_parameters(data)
     assert result["hq"] is False
+
+
+@pytest.mark.parametrize(
+    ("param", "message"),
+    [
+        ("offset", "Invalid offset. Must be a float."),
+        ("scale", "Invalid scale. Must be a float."),
+        ("shift", "Invalid shift. Must be a float."),
+        ("duration", "Invalid duration. Must be a float."),
+        ("factor", "Invalid factor. Must be a float."),
+        ("modulus", "Invalid modulus. Must be a float."),
+        ("base", "Invalid base. Must be a float."),
+        ("sample_rate", "Invalid sample_rate. Must be an integer."),
+    ],
+)
+@pytest.mark.parametrize("value", [True, False])
+def test_validate_and_parse_parameters_rejects_bool_numbers(param, message, value):
+    with pytest.raises(ValueError, match=f"^{re.escape(message)}$"):
+        validate_and_parse_parameters({"compound": "caffeine", param: value})
+
+
+def test_validate_and_parse_parameters_rejects_int_too_large_for_float():
+    with pytest.raises(ValueError, match=r"^Invalid offset\. Must be a float\.$"):
+        validate_and_parse_parameters({"compound": "caffeine", "offset": 10**400})
 
 
 def test_validate_and_parse_parameters_invalid_hq_string():
