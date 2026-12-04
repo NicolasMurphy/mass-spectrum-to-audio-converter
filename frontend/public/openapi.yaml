@@ -659,6 +659,9 @@ components:
             spectrumNonFinite:
               value:
                 error: "Peak m/z and intensity values must be finite (got intensity inf at m/z 50.0)"
+            spectrumNonFiniteFrequency:
+              value:
+                error: "Peak at m/z 1e+308 maps to a non-finite frequency with the modulo algorithm"
             invalidType:
               value:
                 error: Invalid offset. Must be a float.
