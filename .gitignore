@@ -7,7 +7,7 @@ db/mass_spectrum_db.sql
 .DS_Store
 
 # Playwright
-tests/playwright/node_modules/
+tests/playwright/node_modules
 tests/playwright/test-results/
 tests/playwright/playwright-report/
 tests/playwright/playwright/.cache/
