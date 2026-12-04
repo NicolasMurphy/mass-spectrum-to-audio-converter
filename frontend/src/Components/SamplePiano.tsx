@@ -46,6 +46,13 @@ export default function SamplePiano({ audioUrl, isMono }: SamplePianoProps) {
       fadeIn: 0.01,
       fadeOut: 0.01,
     }).connect(gain);
+    player.onstop = () => {
+      if (playerRef.current === player) playerRef.current = null;
+      queueMicrotask(() => {
+        player.dispose();
+        gain.dispose();
+      });
+    };
 
     if (isMono) {
       playerRef.current = player;
