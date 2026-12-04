@@ -18,7 +18,8 @@ export default function RecentlyGenerated({
           data-testid="recently-generated-list"
         >
           {searchHistory.map((entry, i) => (
-            <div
+            <button
+              type="button"
               key={i}
               onClick={() => onCompoundClick(entry.compound)}
               className="badge badge-outline badge-sm p-3 cursor-pointer hover:badge-primary transition-colors"
@@ -26,7 +27,7 @@ export default function RecentlyGenerated({
               <span className="truncate max-w-[120px]" title={entry.compound}>
                 {entry.compound}
               </span>
-            </div>
+            </button>
           ))}
         </div>
       )}

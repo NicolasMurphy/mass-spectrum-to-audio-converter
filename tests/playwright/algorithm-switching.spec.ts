@@ -4,6 +4,7 @@ import { waitForGenerate } from "./test-helpers";
 test.describe("Algorithm Switching", () => {
   test("user can switch between algorithms and get different results", async ({
     page,
+    compoundInput,
   }) => {
     const inverseRadio = page.getByRole("radio", {
       name: "Inverse: scale / (mz + shift)",
@@ -12,8 +13,8 @@ test.describe("Algorithm Switching", () => {
       name: "Modulo: ((mz * factor) % modulus) + base",
     });
 
-    await page.getByText("Choline").first().click();
-    await waitForGenerate(page, () => page.locator("body").press("Enter"));
+    await page.getByRole("button", { name: "Choline" }).first().click();
+    await waitForGenerate(page, () => compoundInput.press("Enter"));
     await expect(page.getByRole("cell", { name: "404.1000" })).toBeVisible();
 
     await inverseRadio.check();

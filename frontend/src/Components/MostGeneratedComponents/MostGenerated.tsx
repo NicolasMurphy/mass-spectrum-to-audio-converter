@@ -15,7 +15,8 @@ export default function MostGenerated({
       ) : (
         <div className="flex flex-wrap gap-2">
           {popularCompounds.map((entry, i) => (
-            <div
+            <button
+              type="button"
               key={i}
               onClick={() => onCompoundClick(entry.compound)}
               data-testid="popular-compound"
@@ -24,7 +25,7 @@ export default function MostGenerated({
               <span className="truncate max-w-[120px]" title={entry.compound}>
                 {entry.compound}
               </span>
-            </div>
+            </button>
           ))}
         </div>
       )}

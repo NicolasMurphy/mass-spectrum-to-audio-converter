@@ -16,6 +16,21 @@ test.describe("History and Popular Compounds", () => {
     await expect(compoundInput).toHaveValue(compoundName?.trim() ?? "");
   });
 
+  test("a Most Generated badge can be focused and activated with the keyboard", async ({
+    page,
+    compoundInput,
+  }) => {
+    const firstBadge = page.getByTestId("popular-compound").first();
+    await expect(firstBadge).toBeVisible();
+    const compoundName = await firstBadge.textContent();
+
+    await firstBadge.focus();
+    await expect(firstBadge).toBeFocused();
+    await firstBadge.press("Space");
+
+    await expect(compoundInput).toHaveValue(compoundName?.trim() ?? "");
+  });
+
   test("after generating audio, the compound appears in Recently Generated", async ({
     page,
     compoundInput,
@@ -48,8 +63,7 @@ test.describe("History and Popular Compounds", () => {
 
     const recentlyGeneratedList = page.getByTestId("recently-generated-list");
     await recentlyGeneratedList
-      .locator("div")
-      .filter({ hasText: /^caffeine$/i })
+      .getByRole("button", { name: /^caffeine$/i })
       .first()
       .click();
 
