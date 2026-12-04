@@ -9,7 +9,11 @@ export function useGlobalHotkeys() {
       const activeElement = document.activeElement;
 
       if (e.key === "Enter") {
-        if (activeElement?.matches("button, a, textarea, select, summary")) {
+        const onPageOrForm =
+          !activeElement ||
+          activeElement === document.body ||
+          activeElement.closest("form");
+        if (!onPageOrForm || activeElement?.matches("button, textarea")) {
           return;
         }
         const submitButton = document.querySelector('button[type="submit"]');

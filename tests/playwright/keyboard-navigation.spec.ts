@@ -64,14 +64,36 @@ test.describe("Keyboard Navigation", () => {
 
     const generateRequests: string[] = [];
     page.on("request", (request) => {
-      if (request.method() === "POST") generateRequests.push(request.url());
+      if (/\/(massbank|custom)\//.test(request.url())) {
+        generateRequests.push(request.url());
+      }
     });
 
     const downloadLink = page.getByRole("link", { name: "Download WAV" });
+    const href = await downloadLink.getAttribute("href");
     await downloadLink.focus();
-    await Promise.all([page.waitForEvent("download"), downloadLink.press("Enter")]);
+    await Promise.all([
+      page.waitForEvent("download", { timeout: 5000 }),
+      downloadLink.press("Enter"),
+    ]);
 
+    await expect(downloadLink).toHaveAttribute("href", href!);
     expect(generateRequests).toEqual([]);
+  });
+
+  test("pressing Enter on the audio player does NOT start a new generation", async ({
+    page,
+    compoundInput,
+  }) => {
+    await compoundInput.fill("caffeine");
+    await waitForGenerate(page, () => page.keyboard.press("Enter"));
+
+    const audio = page.locator("audio");
+    const src = await audio.getAttribute("src");
+    await audio.focus();
+    await audio.press("Enter");
+
+    await expect(audio).toHaveAttribute("src", src!);
     await expect(page.getByText("Success!")).toBeVisible();
   });
 
