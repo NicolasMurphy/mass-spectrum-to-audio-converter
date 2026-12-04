@@ -21,17 +21,9 @@ export default function CompoundSearch({
 
   useEffect(() => {
     if (selectedIndex >= 0 && showSuggestions) {
-      const listElement = document.querySelector("[data-testid='suggestion-list']");
-      const selectedElement = listElement?.children[
-        selectedIndex
-      ] as HTMLElement;
-
-      if (selectedElement && listElement) {
-        selectedElement.scrollIntoView({
-          behavior: "smooth",
-          block: "nearest",
-        });
-      }
+      document
+        .getElementById(`compoundSuggestion-${selectedIndex}`)
+        ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
   }, [selectedIndex, showSuggestions]);
 
@@ -160,7 +152,6 @@ export default function CompoundSearch({
                 index === selectedIndex ? "bg-blue-100" : "hover:bg-gray-100"
               }`}
               onClick={() => handleSuggestionClick(suggestion)}
-              onMouseEnter={() => setSelectedIndex(index)}
             >
               {suggestion}
             </li>

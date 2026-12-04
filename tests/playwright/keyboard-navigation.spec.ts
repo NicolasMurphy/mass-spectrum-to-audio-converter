@@ -192,4 +192,20 @@ test.describe("Keyboard Navigation", () => {
 
     await expect(page.getByText("Success!")).toBeVisible();
   });
+
+  test("hovering a suggestion does not move the keyboard selection", async ({
+    page,
+    compoundInput,
+  }) => {
+    await compoundInput.fill("caff");
+    const options = page
+      .getByRole("listbox", { name: "Compound suggestions" })
+      .getByRole("option");
+    await options.nth(2).hover();
+    await expect(compoundInput).not.toHaveAttribute("aria-activedescendant");
+
+    await compoundInput.press("ArrowDown");
+    await expect(options.first()).toHaveAttribute("aria-selected", "true");
+    await expect(options.nth(2)).toHaveAttribute("aria-selected", "false");
+  });
 });
