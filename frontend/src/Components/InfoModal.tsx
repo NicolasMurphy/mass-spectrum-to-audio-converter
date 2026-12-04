@@ -149,8 +149,40 @@ const InfoModal: React.FC = () => {
                 <div className="ml-4 text-xs opacity-80">
                   Sample Rate: Audio resolution (Hz)
                 </div>
+                <div className="ml-4 text-xs opacity-80">
+                  HQ: 32-bit float WAV instead of 16-bit; counts 5× toward the
+                  render size limit
+                </div>
               </div>
             </div>
+          </div>
+
+          {/* Section 5: Keyboard */}
+          <div>
+            <h4 className="font-semibold text-base mb-2">Keyboard</h4>
+            <ul className="text-xs space-y-1 list-disc list-inside ml-4">
+              <li>
+                <kbd className="kbd kbd-xs">Enter</kbd> generates audio (not
+                while typing in the spectrum text area)
+              </li>
+              <li>
+                <kbd className="kbd kbd-xs">r</kbd> picks a random compound
+              </li>
+              <li>
+                <kbd className="kbd kbd-xs">A S D F G H J K</kbd> play the
+                white keys, <kbd className="kbd kbd-xs">W</kbd>{" "}
+                <kbd className="kbd kbd-xs">E</kbd>{" "}
+                <kbd className="kbd kbd-xs">T</kbd>{" "}
+                <kbd className="kbd kbd-xs">Y</kbd>{" "}
+                <kbd className="kbd kbd-xs">U</kbd> the black keys. Disabled
+                while a text field has focus.
+              </li>
+              <li>
+                Poly lets notes overlap; Mono stops the previous note. The
+                Microtonal Keyboard retunes each key in cents and exports the
+                tuning as .scl or .ascl.
+              </li>
+            </ul>
           </div>
         </div>
       </div>
