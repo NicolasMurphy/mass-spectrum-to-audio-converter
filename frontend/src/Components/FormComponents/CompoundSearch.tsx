@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { type CompoundSearchProps } from "../../types";
 
+const MAX_SUGGESTIONS = 50;
+
 export default function CompoundSearch({
   compound,
   onCompoundChange,
@@ -38,9 +40,14 @@ export default function CompoundSearch({
     setSelectedIndex(-1);
 
     if (value.length > 0) {
-      const filtered = compounds.filter((comp) =>
-        comp.toLowerCase().startsWith(value.toLowerCase())
-      );
+      const prefix = value.toLowerCase();
+      const filtered: string[] = [];
+      for (const comp of compounds) {
+        if (comp.toLowerCase().startsWith(prefix)) {
+          filtered.push(comp);
+          if (filtered.length === MAX_SUGGESTIONS) break;
+        }
+      }
       setSuggestions(filtered);
       setShowSuggestions(true);
     } else {
