@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef } from "react";
 import {
   type SpectrumTablesProps,
   type SortField,
@@ -25,7 +25,11 @@ export default function SpectrumTables({ spectrumData }: SpectrumTablesProps) {
   const [audioSortDirection, setAudioSortDirection] =
     useState<SortDirection>("desc");
 
+  const spectrumScrollRef = useRef<HTMLDivElement>(null);
+  const audioScrollRef = useRef<HTMLDivElement>(null);
+
   const handleSort = (field: SortField) => {
+    spectrumScrollRef.current?.scrollTo({ top: 0 });
     if (sortField === field) {
       setSortDirection(sortDirection === "asc" ? "desc" : "asc");
     } else {
@@ -35,6 +39,7 @@ export default function SpectrumTables({ spectrumData }: SpectrumTablesProps) {
   };
 
   const handleAudioSort = (field: SortField) => {
+    audioScrollRef.current?.scrollTo({ top: 0 });
     if (audioSortField === field) {
       setAudioSortDirection(audioSortDirection === "asc" ? "desc" : "asc");
     } else {
@@ -114,6 +119,7 @@ export default function SpectrumTables({ spectrumData }: SpectrumTablesProps) {
         </span>
       </h2>
       <div
+        ref={spectrumScrollRef}
         className={`mb-6 ${
           needsScrolling ? `${TABLE_MAX_HEIGHT} overflow-y-auto` : ""
         }`}
@@ -167,6 +173,7 @@ export default function SpectrumTables({ spectrumData }: SpectrumTablesProps) {
       {/* Transformed Audio Data */}
       <h2 className="font-bold text-lg mb-2">Audio Transformation Data</h2>
       <div
+        ref={audioScrollRef}
         className={`${
           audioNeedsScrolling ? `${TABLE_MAX_HEIGHT} overflow-y-auto` : ""
         }`}

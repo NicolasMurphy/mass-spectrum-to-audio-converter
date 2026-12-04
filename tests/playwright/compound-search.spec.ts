@@ -15,6 +15,36 @@ test.describe("Compound Search", () => {
     await expect(suggestions.first()).toHaveText(/^caffeine$/i);
   });
 
+  test("re-sorting a scrolled table returns it to the top", async ({
+    page,
+    compoundInput,
+    generateButton,
+  }) => {
+    await compoundInput.fill("Biotin");
+    await expect(compoundInput).toHaveValue("Biotin");
+    await waitForGenerate(page, () => generateButton.click());
+    await expect(
+      page.getByRole("heading", { name: /Mass Spectrum Data \(\d+ peaks\)/ })
+    ).toBeVisible();
+
+    const tables = page.getByRole("table");
+    const spectrumScroll = tables.first().locator("..");
+    const audioScroll = tables.nth(1).locator("..");
+    for (const box of [spectrumScroll, audioScroll]) {
+      await box.evaluate((el) => (el.scrollTop = 1000));
+      await expect
+        .poll(() => box.evaluate((el) => el.scrollTop))
+        .toBeGreaterThan(0);
+    }
+
+    await page.getByRole("button", { name: "Intensity", exact: true }).click();
+
+    await expect
+      .poll(() => spectrumScroll.evaluate((el) => el.scrollTop))
+      .toBe(0);
+    expect(await audioScroll.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  });
+
   test("user can search for 3-Man2GlcNAc and generate audio", async ({
     page,
     compoundInput,
