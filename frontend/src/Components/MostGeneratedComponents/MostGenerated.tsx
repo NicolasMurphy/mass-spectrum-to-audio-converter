@@ -18,7 +18,10 @@ export default function MostGenerated({
             <button
               type="button"
               key={i}
-              onClick={() => onCompoundClick(entry.compound)}
+              onClick={(e) => {
+                onCompoundClick(entry.compound);
+                if (e.detail > 0) e.currentTarget.blur();
+              }}
               data-testid="popular-compound"
               className="badge badge-outline badge-sm p-3 cursor-pointer hover:badge-primary transition-colors"
             >
