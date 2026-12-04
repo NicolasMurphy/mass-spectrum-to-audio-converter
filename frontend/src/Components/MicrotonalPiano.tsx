@@ -2,6 +2,7 @@ import { useEffect, useState, useRef } from "react";
 import { Piano, KeyboardShortcuts, MidiNumbers } from "react-piano";
 import "react-piano/dist/styles.css";
 import * as Tone from "tone";
+import { useTextEntryFocused } from "../hooks/useTextEntryFocused";
 import { type MicrotonalPianoProps } from "../types";
 
 const MIDDLE_C_HZ = 261.63;
@@ -88,7 +89,7 @@ export default function MicrotonalPiano({
   accession,
 }: MicrotonalPianoProps) {
   const [buffer, setBuffer] = useState<Tone.ToneAudioBuffer | null>(null);
-  const [isInputFocused, setIsInputFocused] = useState(false);
+  const isTextEntryFocused = useTextEntryFocused();
 
   const firstNote = MidiNumbers.fromNote("C4");
   const lastNote = MidiNumbers.fromNote("C5");
@@ -130,21 +131,6 @@ export default function MicrotonalPiano({
     }
   }, [audioUrl]);
 
-  useEffect(() => {
-    const compoundInput = document.getElementById("compoundInput");
-
-    const handleFocus = () => setIsInputFocused(true);
-    const handleBlur = () => setIsInputFocused(false);
-
-    compoundInput?.addEventListener("focus", handleFocus);
-    compoundInput?.addEventListener("blur", handleBlur);
-
-    return () => {
-      compoundInput?.removeEventListener("focus", handleFocus);
-      compoundInput?.removeEventListener("blur", handleBlur);
-    };
-  }, []);
-
   const playNote = (midiNumber: number) => {
     if (!buffer) return;
 
@@ -175,7 +161,7 @@ export default function MicrotonalPiano({
         noteRange={{ first: firstNote, last: lastNote }}
         playNote={playNote}
         stopNote={() => {}}
-        keyboardShortcuts={isInputFocused ? undefined : keyboardShortcuts}
+        keyboardShortcuts={isTextEntryFocused ? undefined : keyboardShortcuts}
       />
 
       {/* Controls row */}

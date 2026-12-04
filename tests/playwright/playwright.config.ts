@@ -4,6 +4,7 @@ const deviceTestIgnore = [
   "api*.spec.ts",
   "audio-settings.spec.ts",
   "keyboard-navigation.spec.ts",
+  "piano-shortcuts.spec.ts",
 ];
 
 export default defineConfig({
