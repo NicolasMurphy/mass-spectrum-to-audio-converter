@@ -25,9 +25,14 @@ function App() {
   const {
     history: searchHistory,
     error: historyError,
+    loading: historyLoading,
     refetchHistory,
   } = useSearchHistory();
-  const { popularCompounds, error: popularError } = usePopularCompounds(20);
+  const {
+    popularCompounds,
+    error: popularError,
+    loading: popularLoading,
+  } = usePopularCompounds(20);
   const popularCompoundsList = popularCompounds.map((item) => ({
     compound: item.compound,
   }));
@@ -137,6 +142,7 @@ function App() {
                 <MostGenerated
                   popularCompounds={popularCompoundsList}
                   popularError={popularError}
+                  popularLoading={popularLoading}
                   onCompoundClick={handleCompoundClick}
                 />
               </div>
@@ -146,6 +152,7 @@ function App() {
                 <RecentlyGenerated
                   searchHistory={searchHistory}
                   historyError={historyError}
+                  historyLoading={historyLoading}
                   onCompoundClick={handleCompoundClick}
                 />
               </div>

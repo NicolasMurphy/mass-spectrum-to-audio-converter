@@ -1,8 +1,10 @@
+import BadgeListSkeleton from "../BadgeListSkeleton";
 import { type RecentlyGeneratedProps } from "../../types";
 
 export default function RecentlyGenerated({
   searchHistory,
   historyError,
+  historyLoading,
   onCompoundClick,
 }: RecentlyGeneratedProps) {
   return (
@@ -12,15 +14,19 @@ export default function RecentlyGenerated({
         <div className="alert alert-error">
           <p className="text-sm">{historyError}</p>
         </div>
+      ) : historyLoading ? (
+        <BadgeListSkeleton />
+      ) : searchHistory.length === 0 ? (
+        <p className="text-sm opacity-60">No compounds generated yet.</p>
       ) : (
         <div
           className="flex flex-wrap gap-2"
           data-testid="recently-generated-list"
         >
-          {searchHistory.map((entry, i) => (
+          {searchHistory.map((entry) => (
             <button
               type="button"
-              key={i}
+              key={entry.compound}
               onClick={(e) => {
                 onCompoundClick(entry.compound);
                 if (e.detail > 0) e.currentTarget.blur();
