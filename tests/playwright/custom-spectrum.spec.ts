@@ -83,12 +83,18 @@ test.describe("Custom Spectrum Mode", () => {
     const massbankTab = page.getByRole("button", { name: "MassBank" });
     const spectrumTextarea = page.locator("textarea");
 
+    await expect(massbankTab).toHaveAttribute("aria-pressed", "true");
+    await expect(customTab).toHaveAttribute("aria-pressed", "false");
+
     await customTab.click();
     await expect(spectrumTextarea).toBeVisible();
+    await expect(customTab).toHaveAttribute("aria-pressed", "true");
+    await expect(massbankTab).toHaveAttribute("aria-pressed", "false");
 
     await massbankTab.click();
 
     await expect(compoundInput).toBeVisible();
     await expect(spectrumTextarea).not.toBeVisible();
+    await expect(massbankTab).toHaveAttribute("aria-pressed", "true");
   });
 });

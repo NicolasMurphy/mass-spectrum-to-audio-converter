@@ -28,6 +28,8 @@ export default function GeneratorForm({
     <>
       <div className="tabs tabs-lift tabs-sm mb-4">
         <button
+          type="button"
+          aria-pressed={formState.inputMode === "massbank"}
           className={`tab ${formState.inputMode === "massbank" ? "tab-active" : ""}`}
           onClick={() =>
             dispatch({ type: "SET_INPUT_MODE", value: "massbank" })
@@ -36,6 +38,8 @@ export default function GeneratorForm({
           MassBank
         </button>
         <button
+          type="button"
+          aria-pressed={formState.inputMode === "custom"}
           className={`tab ${formState.inputMode === "custom" ? "tab-active" : ""}`}
           onClick={() =>
             dispatch({ type: "SET_INPUT_MODE", value: "custom" })

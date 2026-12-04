@@ -38,4 +38,21 @@ test.describe("Piano keyboard shortcuts", () => {
       await page.keyboard.up("a");
     });
   });
+
+  test("Poly and Mono report which one is pressed", async ({
+    page,
+    compoundInput,
+  }) => {
+    await compoundInput.fill("caffeine");
+    await waitForGenerate(page, () => page.keyboard.press("Enter"));
+
+    const poly = page.getByRole("button", { name: "Poly" });
+    const mono = page.getByRole("button", { name: "Mono" });
+    await expect(poly).toHaveAttribute("aria-pressed", "true");
+    await expect(mono).toHaveAttribute("aria-pressed", "false");
+
+    await mono.click();
+    await expect(mono).toHaveAttribute("aria-pressed", "true");
+    await expect(poly).toHaveAttribute("aria-pressed", "false");
+  });
 });
