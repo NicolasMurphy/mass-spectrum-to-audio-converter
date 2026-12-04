@@ -12,7 +12,7 @@ test.describe("Algorithm Switching", () => {
       name: "Modulo: ((mz * factor) % modulus) + base",
     });
 
-    await page.getByRole("button", { name: "Choline" }).first().click();
+    await page.getByRole("button", { name: "Choline", exact: true }).first().click();
     await waitForGenerate(page, () => page.keyboard.press("Enter"));
     await expect(page.getByRole("cell", { name: "404.1000" })).toBeVisible();
 

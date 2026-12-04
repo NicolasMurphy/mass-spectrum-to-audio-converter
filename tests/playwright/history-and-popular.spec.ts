@@ -29,6 +29,19 @@ test.describe("History and Popular Compounds", () => {
     await firstBadge.press("Space");
 
     await expect(compoundInput).toHaveValue(compoundName?.trim() ?? "");
+    await expect(firstBadge).toBeFocused();
+  });
+
+  test("clicking a Most Generated badge leaves Enter free to generate", async ({
+    page,
+  }) => {
+    const firstBadge = page.getByTestId("popular-compound").first();
+    await expect(firstBadge).toBeVisible();
+
+    await firstBadge.click();
+    await expect(firstBadge).not.toBeFocused();
+
+    await waitForGenerate(page, () => page.keyboard.press("Enter"));
   });
 
   test("after generating audio, the compound appears in Recently Generated", async ({
