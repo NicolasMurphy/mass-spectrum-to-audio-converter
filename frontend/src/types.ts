@@ -70,6 +70,7 @@ export interface UseSearchHistoryReturn {
 export interface RecentlyGeneratedProps {
   searchHistory: Array<{ compound: string }>;
   historyError: string | null;
+  historyLoading: boolean;
   onCompoundClick: (compound: string) => void;
 }
 
@@ -81,6 +82,7 @@ export interface PopularCompound {
 export interface MostGeneratedProps {
   popularCompounds: Array<{ compound: string }>;
   popularError: string | null;
+  popularLoading: boolean;
   onCompoundClick: (compound: string) => void;
 }
 

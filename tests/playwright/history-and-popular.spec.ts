@@ -104,8 +104,45 @@ test.describe("History and Popular Compounds", () => {
     await expect(
       page.getByRole("heading", { name: "Recently Generated" })
     ).toBeVisible();
+    await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
+    await expect(
+      page
+        .getByTestId("recently-generated-list")
+        .or(page.getByText("No compounds generated yet.").last())
+    ).toBeVisible();
+  });
 
-    // the list container always renders (even if empty)
-    await expect(page.getByTestId("recently-generated-list")).toBeVisible();
+  test("both lists show a loading skeleton until their request resolves", async ({
+    page,
+  }) => {
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route(/\/(history|popular)\?limit=/, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.reload();
+
+    await expect(page.locator('[aria-busy="true"]')).toHaveCount(2);
+    await expect(page.getByTestId("popular-compound")).toHaveCount(0);
+
+    release();
+    await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
+    await expect(page.getByTestId("popular-compound").first()).toBeVisible();
+  });
+
+  test("both lists say so when nothing has been generated", async ({
+    page,
+  }) => {
+    await page.route(/\/history\?limit=/, (route) =>
+      route.fulfill({ json: { history: [] } })
+    );
+    await page.route(/\/popular\?limit=/, (route) =>
+      route.fulfill({ json: { popular: [] } })
+    );
+    await page.reload();
+
+    await expect(page.getByText("No compounds generated yet.")).toHaveCount(2);
+    await expect(page.getByTestId("recently-generated-list")).toHaveCount(0);
   });
 });
