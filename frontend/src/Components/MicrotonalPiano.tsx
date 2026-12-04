@@ -232,7 +232,7 @@ export default function MicrotonalPiano({
                 <input
                   type="range"
                   aria-label={`${keyLabels[index]} key cents`}
-                  aria-valuetext={`${centsLabel.slice(0, -1)} cents`}
+                  aria-valuetext={`${centsRounded > 0 ? "+" : ""}${centsRounded} ${Math.abs(centsRounded) === 1 ? "cent" : "cents"}`}
                   min={-2400}
                   max={2400}
                   step={1}

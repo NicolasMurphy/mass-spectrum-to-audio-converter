@@ -47,7 +47,7 @@ export default function AudioResultsPanel({
       >
         <button
           type="button"
-          className="collapse-title font-medium text-center cursor-pointer focus-visible:-outline-offset-2 after:!right-[calc(50%-80px)]"
+          className="collapse-title font-medium text-center focus-visible:-outline-offset-2 after:!right-[calc(50%-80px)]"
           onClick={() => setMicrotonalOpen(!microtonalOpen)}
         >
           {microtonalOpen ? "Standard Keyboard" : "Microtonal Keyboard"}
