@@ -162,11 +162,12 @@ const InfoModal: React.FC = () => {
             <h4 className="font-semibold text-base mb-2">Keyboard</h4>
             <ul className="text-xs space-y-1 list-disc list-inside ml-4">
               <li>
-                <kbd className="kbd kbd-xs">Enter</kbd> generates audio (not
-                while typing in the spectrum text area)
+                <kbd className="kbd kbd-xs">Enter</kbd> in a form field
+                generates audio (except the spectrum text area)
               </li>
               <li>
                 <kbd className="kbd kbd-xs">r</kbd> picks a random compound
+                when no input has focus
               </li>
               <li>
                 <kbd className="kbd kbd-xs">A S D F G H J K</kbd> play the
