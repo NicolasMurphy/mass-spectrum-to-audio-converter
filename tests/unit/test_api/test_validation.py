@@ -310,6 +310,11 @@ def test_validate_and_parse_parameters_rejects_bool_numbers(param, message, valu
         validate_and_parse_parameters({"compound": "caffeine", param: value})
 
 
+def test_validate_and_parse_parameters_rejects_int_too_large_for_float():
+    with pytest.raises(ValueError, match=r"^Invalid offset\. Must be a float\.$"):
+        validate_and_parse_parameters({"compound": "caffeine", "offset": 10**400})
+
+
 def test_validate_and_parse_parameters_invalid_hq_string():
     data = {"compound": "caffeine", "hq": "true"}
     try:

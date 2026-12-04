@@ -43,7 +43,7 @@ def parse_float(data: dict[str, Any], name: str, default: float) -> float:
         raise ValueError(f"Invalid {name}. Must be a float.")
     try:
         return float(value)
-    except (ValueError, TypeError):
+    except (ValueError, TypeError, OverflowError):
         raise ValueError(f"Invalid {name}. Must be a float.") from None
 
 
