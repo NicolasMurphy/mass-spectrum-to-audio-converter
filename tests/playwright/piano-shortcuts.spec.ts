@@ -13,7 +13,7 @@ test.describe("Piano keyboard shortcuts", () => {
     await expect(page.locator(".ReactPiano__Key").first()).toBeVisible();
     await compoundInput.blur();
 
-    await test.step("body focus plays a note", async () => {
+    await test.step("body focus activates a key", async () => {
       await page.keyboard.down("a");
       await expect(activeKeys).toHaveCount(1);
       await page.keyboard.up("a");
