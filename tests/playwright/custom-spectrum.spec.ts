@@ -62,13 +62,13 @@ test.describe("Custom Spectrum Mode", () => {
 
     await expect(page.locator("audio")).toBeVisible();
 
-    await page.getByRole("checkbox", { name: "Microtonal Keyboard" }).click();
+    await page.getByRole("button", { name: "Microtonal Keyboard" }).click();
     await expect(
-      page.getByRole("checkbox", { name: "Standard Keyboard" })
-    ).toBeChecked();
+      page.getByRole("button", { name: "Standard Keyboard" })
+    ).toBeVisible();
     await expect(
       page.getByRole("slider", { name: "A key cents" })
-    ).toHaveAttribute("aria-valuetext", "0¢");
+    ).toHaveAttribute("aria-valuetext", "0 cents");
   });
 
   test("malformed input with odd number of values shows an error", async ({
