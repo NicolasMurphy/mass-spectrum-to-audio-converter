@@ -21,19 +21,13 @@ export default function CompoundSearch({
 
   useEffect(() => {
     if (selectedIndex >= 0 && showSuggestions) {
-      const listElement = document.querySelector("[data-testid='suggestion-list']");
-      const selectedElement = listElement?.children[
-        selectedIndex
-      ] as HTMLElement;
-
-      if (selectedElement && listElement) {
-        selectedElement.scrollIntoView({
-          behavior: "smooth",
-          block: "nearest",
-        });
-      }
+      document
+        .getElementById(`compoundSuggestion-${selectedIndex}`)
+        ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
   }, [selectedIndex, showSuggestions]);
+
+  const listOpen = showSuggestions && suggestions.length > 0;
 
   const handleInputChange = (value: string) => {
     onCompoundChange(value);
@@ -109,6 +103,15 @@ export default function CompoundSearch({
           required
           id="compoundInput"
           type="text"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={listOpen}
+          aria-controls="compoundSuggestions"
+          aria-activedescendant={
+            listOpen && selectedIndex >= 0
+              ? `compoundSuggestion-${selectedIndex}`
+              : undefined
+          }
           maxLength={349}
           placeholder="e.g. caffeine"
           className="input input-bordered w-full"
@@ -130,8 +133,11 @@ export default function CompoundSearch({
           🎲
         </button>
       </div>
-      {showSuggestions && suggestions.length > 0 && (
+      {listOpen && (
         <ul
+          id="compoundSuggestions"
+          role="listbox"
+          aria-label="Compound suggestions"
           data-testid="suggestion-list"
           className="suggestion-list absolute top-full left-0 right-0 bg-white border border-gray-300 rounded-md shadow-lg max-h-40 overflow-y-auto z-10"
           onMouseDown={(e) => e.preventDefault()}
@@ -139,11 +145,13 @@ export default function CompoundSearch({
           {suggestions.map((suggestion, index) => (
             <li
               key={index}
+              id={`compoundSuggestion-${index}`}
+              role="option"
+              aria-selected={index === selectedIndex}
               className={`px-3 py-2 cursor-pointer text-sm ${
                 index === selectedIndex ? "bg-blue-100" : "hover:bg-gray-100"
               }`}
               onClick={() => handleSuggestionClick(suggestion)}
-              onMouseEnter={() => setSelectedIndex(index)}
             >
               {suggestion}
             </li>

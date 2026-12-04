@@ -27,7 +27,7 @@ test.describe("Random Compound", () => {
     await expect(page.locator("audio")).toBeVisible();
 
     const compoundName: string = await page
-      .getByRole("textbox", { name: "Compound Name" })
+      .getByRole("combobox", { name: "Compound Name" })
       .inputValue();
     await expect(
       page.getByTestId("recently-generated-list").getByText(compoundName)

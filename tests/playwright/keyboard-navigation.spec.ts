@@ -163,21 +163,49 @@ test.describe("Keyboard Navigation", () => {
     await compoundInput.fill("caff");
     await expect(compoundInput).toHaveValue("caff");
 
-    const suggestionList = page.getByTestId("suggestion-list");
+    const suggestionList = page.getByRole("listbox", {
+      name: "Compound suggestions",
+    });
     await expect(suggestionList).toBeVisible();
+    await expect(compoundInput).toHaveAttribute("aria-expanded", "true");
+    await expect(compoundInput).not.toHaveAttribute("aria-activedescendant");
 
     await compoundInput.press("ArrowDown");
-    await expect(suggestionList.locator("li").first()).toHaveClass(/bg-blue-100/);
+    const firstOption = suggestionList.getByRole("option").first();
+    await expect(firstOption).toHaveClass(/bg-blue-100/);
+    await expect(firstOption).toHaveAttribute("aria-selected", "true");
+    await expect(compoundInput).toHaveAttribute(
+      "aria-activedescendant",
+      (await firstOption.getAttribute("id"))!
+    );
 
     // Enter now selects the highlighted suggestion (calls e.preventDefault, closes list)
     await compoundInput.press("Enter");
 
     await expect(suggestionList).not.toBeVisible();
+    await expect(compoundInput).toHaveAttribute("aria-expanded", "false");
+    await expect(compoundInput).not.toHaveAttribute("aria-activedescendant");
     await expect(compoundInput).toHaveValue("Caffearin");
 
     // press Enter again (global handler) to submit the form
     await waitForGenerate(page, () => page.keyboard.press("Enter"));
 
     await expect(page.getByText("Success!")).toBeVisible();
+  });
+
+  test("hovering a suggestion does not move the keyboard selection", async ({
+    page,
+    compoundInput,
+  }) => {
+    await compoundInput.fill("caff");
+    const options = page
+      .getByRole("listbox", { name: "Compound suggestions" })
+      .getByRole("option");
+    await options.nth(2).hover();
+    await expect(compoundInput).not.toHaveAttribute("aria-activedescendant");
+
+    await compoundInput.press("ArrowDown");
+    await expect(options.first()).toHaveAttribute("aria-selected", "true");
+    await expect(options.nth(2)).toHaveAttribute("aria-selected", "false");
   });
 });
