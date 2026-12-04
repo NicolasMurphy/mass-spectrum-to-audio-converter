@@ -82,13 +82,20 @@ export default function SpectrumTables({ spectrumData }: SpectrumTablesProps) {
     const currentDirection = isAudioTable ? audioSortDirection : sortDirection;
 
     if (currentField !== field) {
-      return <span className="text-xs opacity-40 inline-block w-3 text-center"></span>;
+      return <span aria-hidden="true" className="text-xs opacity-40 inline-block w-3 text-center"></span>;
     }
     return currentDirection === "asc" ? (
-      <span className="text-xs opacity-80 inline-block w-3 text-center">↑</span>
+      <span aria-hidden="true" className="text-xs opacity-80 inline-block w-3 text-center">↑</span>
     ) : (
-      <span className="text-xs opacity-80 inline-block w-3 text-center">↓</span>
+      <span aria-hidden="true" className="text-xs opacity-80 inline-block w-3 text-center">↓</span>
     );
+  };
+
+  const getAriaSort = (field: SortField, isAudioTable = false) => {
+    const currentField = isAudioTable ? audioSortField : sortField;
+    const currentDirection = isAudioTable ? audioSortDirection : sortDirection;
+    if (currentField !== field) return undefined;
+    return currentDirection === "asc" ? "ascending" : "descending";
   };
 
   if (!spectrumData) return null;
@@ -115,22 +122,30 @@ export default function SpectrumTables({ spectrumData }: SpectrumTablesProps) {
           <thead className={needsScrolling ? "sticky top-0 z-10" : ""}>
             <tr>
               <th
-                className="cursor-pointer hover:bg-base-200 select-none px-2 py-1.5 bg-base-100"
-                onClick={() => handleSort("mz")}
+                className="hover:bg-base-200 p-0 bg-base-100"
+                aria-sort={getAriaSort("mz")}
               >
-                <div className="flex items-center justify-between gap-1">
+                <button
+                  type="button"
+                  className="flex w-full cursor-pointer select-none items-center justify-between gap-1 px-2 py-1.5"
+                  onClick={() => handleSort("mz")}
+                >
                   <span>m/z</span>
                   {getSortIcon("mz")}
-                </div>
+                </button>
               </th>
               <th
-                className="cursor-pointer hover:bg-base-200 select-none px-2 py-1.5 bg-base-100"
-                onClick={() => handleSort("intensity")}
+                className="hover:bg-base-200 p-0 bg-base-100"
+                aria-sort={getAriaSort("intensity")}
               >
-                <div className="flex items-center justify-between gap-1">
+                <button
+                  type="button"
+                  className="flex w-full cursor-pointer select-none items-center justify-between gap-1 px-2 py-1.5"
+                  onClick={() => handleSort("intensity")}
+                >
                   <span>Intensity</span>
                   {getSortIcon("intensity")}
-                </div>
+                </button>
               </th>
             </tr>
           </thead>
@@ -160,22 +175,30 @@ export default function SpectrumTables({ spectrumData }: SpectrumTablesProps) {
           <thead className={audioNeedsScrolling ? "sticky top-0 z-10" : ""}>
             <tr>
               <th
-                className="cursor-pointer hover:bg-base-200 select-none px-2 py-1.5 bg-base-100"
-                onClick={() => handleAudioSort("frequency")}
+                className="hover:bg-base-200 p-0 bg-base-100"
+                aria-sort={getAriaSort("frequency", true)}
               >
-                <div className="flex items-center justify-between gap-1">
+                <button
+                  type="button"
+                  className="flex w-full cursor-pointer select-none items-center justify-between gap-1 px-2 py-1.5"
+                  onClick={() => handleAudioSort("frequency")}
+                >
                   <span>Frequency (Hz)</span>
                   {getSortIcon("frequency", true)}
-                </div>
+                </button>
               </th>
               <th
-                className="cursor-pointer hover:bg-base-200 select-none px-2 py-1.5 bg-base-100"
-                onClick={() => handleAudioSort("amplitude_db")}
+                className="hover:bg-base-200 p-0 bg-base-100"
+                aria-sort={getAriaSort("amplitude_db", true)}
               >
-                <div className="flex items-center justify-between gap-1">
+                <button
+                  type="button"
+                  className="flex w-full cursor-pointer select-none items-center justify-between gap-1 px-2 py-1.5"
+                  onClick={() => handleAudioSort("amplitude_db")}
+                >
                   <span>Amplitude (dB)</span>
                   {getSortIcon("amplitude_db", true)}
-                </div>
+                </button>
               </th>
             </tr>
           </thead>
