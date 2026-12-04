@@ -91,7 +91,8 @@ test.describe("Page Initialization", () => {
       await page.getByRole("button", { name: "How to use this app" }).click();
       const dialog = page.getByRole("dialog", { name: "How to Use This App" });
       await expect(dialog).toBeVisible();
-      await dialog.getByRole("button", { name: "Close", exact: true }).click();
+      await expect(dialog.getByRole("button")).toHaveCount(1);
+      await dialog.getByRole("button", { name: "Close" }).click();
       await expect(dialog).not.toBeVisible();
     });
   });

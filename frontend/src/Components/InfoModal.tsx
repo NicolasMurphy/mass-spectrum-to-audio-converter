@@ -200,7 +200,9 @@ const InfoModal: React.FC = () => {
         </div>
       </div>
       <form method="dialog" className="modal-backdrop">
-        <button>close</button>
+        <button tabIndex={-1} aria-hidden="true">
+          close
+        </button>
       </form>
     </dialog>
   );
