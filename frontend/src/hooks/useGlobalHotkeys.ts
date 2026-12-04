@@ -3,13 +3,13 @@ import { useEffect } from "react";
 export function useGlobalHotkeys() {
   useEffect(() => {
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
+      if (document.querySelector("dialog[open]")) return;
+
       const activeElement = document.activeElement;
 
       if (e.key === "Enter") {
-        if (activeElement?.getAttribute("data-random-button") === "true") {
-          return;
-        }
-        if (activeElement?.tagName === "TEXTAREA") {
+        if (activeElement?.matches("button, a, textarea, select, summary")) {
           return;
         }
         const submitButton = document.querySelector('button[type="submit"]');
@@ -19,7 +19,7 @@ export function useGlobalHotkeys() {
         return;
       }
 
-      if (e.key === "r" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      if (e.key === "r") {
         if (
           activeElement?.tagName === "INPUT" ||
           activeElement?.tagName === "TEXTAREA"

@@ -55,6 +55,40 @@ test.describe("Keyboard Navigation", () => {
     await expect(page.getByText(/Accession:/)).toBeVisible();
   });
 
+  test("pressing Enter on the Download WAV link does NOT start a new generation", async ({
+    page,
+    compoundInput,
+  }) => {
+    await compoundInput.fill("caffeine");
+    await waitForGenerate(page, () => page.keyboard.press("Enter"));
+
+    const generateRequests: string[] = [];
+    page.on("request", (request) => {
+      if (request.method() === "POST") generateRequests.push(request.url());
+    });
+
+    const downloadLink = page.getByRole("link", { name: "Download WAV" });
+    await downloadLink.focus();
+    await Promise.all([page.waitForEvent("download"), downloadLink.press("Enter")]);
+
+    expect(generateRequests).toEqual([]);
+    await expect(page.getByText("Success!")).toBeVisible();
+  });
+
+  test("pressing r while the help modal is open does NOT fill a random compound", async ({
+    page,
+    compoundInput,
+  }) => {
+    await page.getByRole("button", { name: "How to use this app" }).click();
+    await expect(
+      page.getByRole("heading", { name: "How to Use This App" })
+    ).toBeVisible();
+
+    await page.keyboard.press("r");
+
+    await expect(compoundInput).toHaveValue("");
+  });
+
   test("pressing r with body focus fills a random compound", async ({
     page,
     compoundInput,
