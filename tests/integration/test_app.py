@@ -165,6 +165,32 @@ def test_history_endpoint_returns_success(client):
         assert "created_at" in data["history"][0]
 
 
+@pytest.mark.parametrize(
+    ("endpoint", "query_name", "limit", "expected"),
+    [
+        ("/history", "get_search_history", None, 20),
+        ("/history", "get_search_history", "500", 100),
+        ("/history", "get_search_history", "0", 1),
+        ("/history", "get_search_history", "-5", 1),
+        ("/history", "get_search_history", "abc", 20),
+        ("/popular", "get_popular_compounds", None, 20),
+        ("/popular", "get_popular_compounds", "500", 100),
+        ("/popular", "get_popular_compounds", "0", 1),
+    ],
+)
+def test_read_endpoints_clamp_limit(
+    client, monkeypatch, endpoint, query_name, limit, expected
+):
+    received = []
+    monkeypatch.setattr(routes, query_name, lambda limit: received.append(limit) or [])
+
+    query = {} if limit is None else {"limit": limit}
+    response = client.get(endpoint, query_string=query)
+
+    assert response.status_code == 200
+    assert received == [expected]
+
+
 # Custom tests
 
 
@@ -272,6 +298,24 @@ def test_custom_endpoint_non_finite_frequency(client):
     assert response.status_code == 400
     data = response.get_json()
     assert "non-finite frequency" in data["error"]
+
+
+@pytest.mark.parametrize(
+    ("algorithm", "params", "message"),
+    [
+        ("inverse", {"shift": -50}, "produces division by zero"),
+        ("modulo", {"modulus": 0}, "Modulus cannot be zero."),
+    ],
+)
+def test_custom_endpoint_algorithm_errors(client, algorithm, params, message):
+    response = client.post(
+        f"/custom/{algorithm}",
+        json={"spectrum_text": "50 10\n80 100", **params},
+        content_type="application/json",
+    )
+
+    assert response.status_code == 400
+    assert message in response.get_json()["error"]
 
 
 def test_custom_endpoint_all_zero_intensity(client):
