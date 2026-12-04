@@ -110,8 +110,10 @@ export function useAudioGeneration({
       });
 
       if (!response.ok) {
-        const errorData = await response.json();
-        setStatus(`Error: ${errorData.error}`);
+        const errorData = await response.json().catch(() => null);
+        setStatus(
+          `Error: ${errorData?.error ?? `Request failed (${response.status})`}`
+        );
         return;
       }
 
