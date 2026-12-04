@@ -26,7 +26,11 @@ export default function GeneratorForm({
 
   return (
     <>
-      <div className="tabs tabs-lift tabs-sm mb-4">
+      <div
+        role="group"
+        aria-label="Input source"
+        className="tabs tabs-lift tabs-sm mb-4"
+      >
         <button
           type="button"
           aria-pressed={formState.inputMode === "massbank"}

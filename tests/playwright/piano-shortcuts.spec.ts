@@ -46,8 +46,9 @@ test.describe("Piano keyboard shortcuts", () => {
     await compoundInput.fill("caffeine");
     await waitForGenerate(page, () => page.keyboard.press("Enter"));
 
-    const poly = page.getByRole("button", { name: "Poly" });
-    const mono = page.getByRole("button", { name: "Mono" });
+    const voiceMode = page.getByRole("group", { name: "Voice mode" });
+    const poly = voiceMode.getByRole("button", { name: "Poly", exact: true });
+    const mono = voiceMode.getByRole("button", { name: "Mono", exact: true });
     await expect(poly).toHaveAttribute("aria-pressed", "true");
     await expect(mono).toHaveAttribute("aria-pressed", "false");
 
