@@ -127,7 +127,7 @@ export default function SpectrumTables({ spectrumData }: SpectrumTablesProps) {
               >
                 <button
                   type="button"
-                  className="flex w-full cursor-pointer select-none items-center justify-between gap-1 px-2 py-1.5"
+                  className="flex w-full cursor-pointer select-none items-center justify-between gap-1 px-2 py-1.5 focus-visible:-outline-offset-2"
                   onClick={() => handleSort("mz")}
                 >
                   <span>m/z</span>
@@ -140,7 +140,7 @@ export default function SpectrumTables({ spectrumData }: SpectrumTablesProps) {
               >
                 <button
                   type="button"
-                  className="flex w-full cursor-pointer select-none items-center justify-between gap-1 px-2 py-1.5"
+                  className="flex w-full cursor-pointer select-none items-center justify-between gap-1 px-2 py-1.5 focus-visible:-outline-offset-2"
                   onClick={() => handleSort("intensity")}
                 >
                   <span>Intensity</span>
@@ -180,7 +180,7 @@ export default function SpectrumTables({ spectrumData }: SpectrumTablesProps) {
               >
                 <button
                   type="button"
-                  className="flex w-full cursor-pointer select-none items-center justify-between gap-1 px-2 py-1.5"
+                  className="flex w-full cursor-pointer select-none items-center justify-between gap-1 px-2 py-1.5 focus-visible:-outline-offset-2"
                   onClick={() => handleAudioSort("frequency")}
                 >
                   <span>Frequency (Hz)</span>
@@ -193,7 +193,7 @@ export default function SpectrumTables({ spectrumData }: SpectrumTablesProps) {
               >
                 <button
                   type="button"
-                  className="flex w-full cursor-pointer select-none items-center justify-between gap-1 px-2 py-1.5"
+                  className="flex w-full cursor-pointer select-none items-center justify-between gap-1 px-2 py-1.5 focus-visible:-outline-offset-2"
                   onClick={() => handleAudioSort("amplitude_db")}
                 >
                   <span>Amplitude (dB)</span>
