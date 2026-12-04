@@ -15,7 +15,9 @@ test.describe("Page Initialization", () => {
       await expect(
         page.getByRole("heading", { name: "Mass Spectrum to Audio" })
       ).toBeVisible();
-      await expect(page.getByRole("button", { name: "🎲" })).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: "Random compound" })
+      ).toBeVisible();
     });
 
     await test.step("compound search field", async () => {
@@ -37,6 +39,9 @@ test.describe("Page Initialization", () => {
     });
 
     await test.step("algorithm options", async () => {
+      await expect(
+        page.getByRole("radiogroup", { name: "Algorithm" })
+      ).toBeVisible();
       await expect(
         page.getByRole("radio", { name: "Linear: mz + offset" })
       ).toBeChecked();

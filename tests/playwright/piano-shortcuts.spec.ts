@@ -22,9 +22,9 @@ test.describe("Piano keyboard shortcuts", () => {
 
     await test.step("typing in the spectrum textarea does not", async () => {
       await page.getByRole("button", { name: "Custom" }).click();
-      await page.locator("textarea").focus();
+      await page.getByRole("textbox", { name: "Spectrum Data" }).focus();
       await page.keyboard.down("a");
-      await expect(page.locator("textarea")).toHaveValue("a");
+      await expect(page.getByRole("textbox", { name: "Spectrum Data" })).toHaveValue("a");
       await expect(activeKeys).toHaveCount(0);
       await page.keyboard.up("a");
     });

@@ -42,15 +42,16 @@ export default function AudioResultsPanel({
         </div>
       </div>
       {!microtonalOpen && <SamplePiano audioUrl={audioUrl} isMono={isMono} />}
-      <div className="collapse collapse-arrow bg-base-200 mt-4 max-w-[440px] mx-auto text-center">
-        <input
-          type="checkbox"
-          checked={microtonalOpen}
-          onChange={() => setMicrotonalOpen(!microtonalOpen)}
-        />
-        <div className="collapse-title font-medium text-center after:!right-[calc(50%-80px)]">
+      <div
+        className={`collapse collapse-arrow bg-base-200 mt-4 max-w-[440px] mx-auto text-center ${microtonalOpen ? "collapse-open" : ""}`}
+      >
+        <button
+          type="button"
+          className="collapse-title font-medium text-center focus-visible:-outline-offset-2 after:!right-[calc(50%-80px)]"
+          onClick={() => setMicrotonalOpen(!microtonalOpen)}
+        >
           {microtonalOpen ? "Standard Keyboard" : "Microtonal Keyboard"}
-        </div>
+        </button>
         <div className="collapse-content">
           {microtonalOpen && (
             <MicrotonalPiano

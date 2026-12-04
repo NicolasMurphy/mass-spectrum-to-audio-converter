@@ -182,7 +182,8 @@ export default function MicrotonalPiano({
             setPitchRatios(randomRatios);
           }}
           className="btn btn-ghost btn-square text-xl"
-          title="Randomize"
+          title="Randomize tuning"
+          aria-label="Randomize tuning"
         >
           🎲
         </button>
@@ -230,6 +231,8 @@ export default function MicrotonalPiano({
                 />
                 <input
                   type="range"
+                  aria-label={`${keyLabels[index]} key cents`}
+                  aria-valuetext={`${centsRounded > 0 ? "+" : ""}${centsRounded} ${Math.abs(centsRounded) === 1 ? "cent" : "cents"}`}
                   min={-2400}
                   max={2400}
                   step={1}

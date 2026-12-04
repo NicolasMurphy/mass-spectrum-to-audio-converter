@@ -22,7 +22,7 @@ test.describe("Keyboard Navigation", () => {
     const customTab = page.getByRole("button", { name: "Custom" });
     await customTab.click();
 
-    const spectrumTextarea = page.locator("textarea");
+    const spectrumTextarea = page.getByRole("textbox", { name: "Spectrum Data" });
     await spectrumTextarea.fill("73.04 100\n150.05 50\n200.1 75");
     await spectrumTextarea.focus();
 

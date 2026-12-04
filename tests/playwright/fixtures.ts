@@ -8,7 +8,9 @@ export const test = base.extend<{
   appReady: [
     async ({ page }, use) => {
       await page.goto("/");
-      await expect(page.getByRole("button", { name: "🎲" })).toBeEnabled();
+      await expect(
+        page.getByRole("button", { name: "Random compound" })
+      ).toBeEnabled();
       await use();
     },
     { auto: true },

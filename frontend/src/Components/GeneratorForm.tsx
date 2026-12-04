@@ -55,10 +55,11 @@ export default function GeneratorForm({
           />
         ) : (
           <div className="form-control mb-4">
-            <label className="label">
+            <label className="label" htmlFor="spectrumInput">
               <span className="label-text font-semibold">Spectrum Data</span>
             </label>
             <textarea
+              id="spectrumInput"
               className="textarea textarea-bordered h-32 w-full"
               placeholder={
                 "Enter spectrum data (m/z intensity pairs)\nExample:\n73.04018778 16.07433749\n75.05583784 2.042927662"

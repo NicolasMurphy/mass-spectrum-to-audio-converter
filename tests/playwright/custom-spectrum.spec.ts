@@ -14,7 +14,9 @@ test.describe("Custom Spectrum Mode", () => {
 
     await expect(compoundInput).not.toBeVisible();
 
-    const spectrumTextarea = page.locator("textarea");
+    const spectrumTextarea = page.getByRole("textbox", {
+      name: "Spectrum Data",
+    });
     await expect(spectrumTextarea).toBeVisible();
     await expect(spectrumTextarea).toHaveAttribute(
       "placeholder",
@@ -40,7 +42,9 @@ test.describe("Custom Spectrum Mode", () => {
     generateButton,
   }) => {
     const customTab = page.getByRole("button", { name: "Custom" });
-    const spectrumTextarea = page.locator("textarea");
+    const spectrumTextarea = page.getByRole("textbox", {
+      name: "Spectrum Data",
+    });
 
     await customTab.click();
 
@@ -57,6 +61,14 @@ test.describe("Custom Spectrum Mode", () => {
     ).toBeVisible();
 
     await expect(page.locator("audio")).toBeVisible();
+
+    await page.getByRole("button", { name: "Microtonal Keyboard" }).click();
+    await expect(
+      page.getByRole("button", { name: "Standard Keyboard" })
+    ).toBeVisible();
+    await expect(
+      page.getByRole("slider", { name: "A key cents" })
+    ).toHaveAttribute("aria-valuetext", "0 cents");
   });
 
   test("malformed input with odd number of values shows an error", async ({
@@ -64,7 +76,9 @@ test.describe("Custom Spectrum Mode", () => {
     generateButton,
   }) => {
     const customTab = page.getByRole("button", { name: "Custom" });
-    const spectrumTextarea = page.locator("textarea");
+    const spectrumTextarea = page.getByRole("textbox", {
+      name: "Spectrum Data",
+    });
 
     await customTab.click();
 
@@ -81,7 +95,9 @@ test.describe("Custom Spectrum Mode", () => {
   }) => {
     const customTab = page.getByRole("button", { name: "Custom" });
     const massbankTab = page.getByRole("button", { name: "MassBank" });
-    const spectrumTextarea = page.locator("textarea");
+    const spectrumTextarea = page.getByRole("textbox", {
+      name: "Spectrum Data",
+    });
 
     await customTab.click();
     await expect(spectrumTextarea).toBeVisible();

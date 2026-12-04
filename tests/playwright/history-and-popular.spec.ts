@@ -71,7 +71,7 @@ test.describe("History and Popular Compounds", () => {
 
     // switch to custom mode so we can verify it switches back
     await page.getByRole("button", { name: "Custom" }).click();
-    const spectrumTextarea = page.locator("textarea");
+    const spectrumTextarea = page.getByRole("textbox", { name: "Spectrum Data" });
     await expect(spectrumTextarea).toBeVisible();
 
     const recentlyGeneratedList = page.getByTestId("recently-generated-list");
