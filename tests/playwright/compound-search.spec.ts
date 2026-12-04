@@ -2,6 +2,19 @@ import { test, expect } from "./fixtures";
 import { waitForGenerate } from "./test-helpers";
 
 test.describe("Compound Search", () => {
+  test("suggestions are capped at 50 and narrow as you type", async ({
+    page,
+    compoundInput,
+  }) => {
+    const suggestions = page.getByTestId("suggestion-list").locator("li");
+
+    await compoundInput.fill("2");
+    await expect(suggestions).toHaveCount(50);
+
+    await compoundInput.fill("caffeine");
+    await expect(suggestions.first()).toHaveText(/^caffeine$/i);
+  });
+
   test("user can search for 3-Man2GlcNAc and generate audio", async ({
     page,
     compoundInput,
