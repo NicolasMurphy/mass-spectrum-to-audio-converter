@@ -1,15 +1,15 @@
 import pytest
 
 from api import routes
-from app import app
+from app import app, limiter
 from db import get_db_cursor
 
 
 @pytest.fixture
-def client():
+def client(monkeypatch):
     """Create test client"""
     app.config["TESTING"] = True
-    app.config["RATELIMIT_ENABLED"] = False
+    monkeypatch.setattr(limiter, "enabled", False)
     return app.test_client()
 
 
