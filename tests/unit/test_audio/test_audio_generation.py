@@ -62,6 +62,18 @@ def test_transform_spectrum_rejects_unknown_algorithm():
         transform_spectrum([(100, 1)], algorithm="fourier")
 
 
+@pytest.mark.parametrize(
+    ("mz", "algorithm", "params"),
+    [
+        (1e-310, "inverse", {"scale": 1e6, "shift": 0}),
+        (1e308, "modulo", {}),
+    ],
+)
+def test_transform_spectrum_rejects_non_finite_frequency(mz, algorithm, params):
+    with pytest.raises(ValueError, match="non-finite frequency"):
+        transform_spectrum([(mz, 1)], algorithm=algorithm, **params)
+
+
 def test_strongest_peaks_breaks_ties_by_mz_and_returns_mz_order():
     peaks = transform_spectrum([(400, 5), (100, 1), (300, 5), (200, 10)])
 

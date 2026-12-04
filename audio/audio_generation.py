@@ -26,6 +26,7 @@ Key NumPy Functions:
 """
 
 import io
+import math
 import re
 from typing import TypedDict
 
@@ -89,6 +90,12 @@ def transform_spectrum(
             freq = mz_to_frequency_modulo(mz, factor=factor, modulus=modulus, base=base)
         else:
             raise ValueError(f"Unknown algorithm: {algorithm}")
+
+        if not math.isfinite(freq):
+            raise ValueError(
+                f"Peak at m/z {mz} maps to a non-finite frequency "
+                f"with the {algorithm} algorithm"
+            )
 
         normalized_intensity = intensity / max_intensity
 

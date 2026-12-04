@@ -262,6 +262,18 @@ def test_custom_endpoint_non_positive_intensity(client):
     assert "Peak intensities must be greater than 0" in data["error"]
 
 
+def test_custom_endpoint_non_finite_frequency(client):
+    response = client.post(
+        "/custom/modulo",
+        json={"spectrum_text": "1e308 1", "duration": 0.01, "sample_rate": 3500},
+        content_type="application/json",
+    )
+
+    assert response.status_code == 400
+    data = response.get_json()
+    assert "non-finite frequency" in data["error"]
+
+
 def test_custom_endpoint_all_zero_intensity(client):
     response = client.post(
         "/custom/linear",
