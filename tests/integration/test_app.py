@@ -182,7 +182,12 @@ def test_read_endpoints_clamp_limit(
     client, monkeypatch, endpoint, query_name, limit, expected
 ):
     received = []
-    monkeypatch.setattr(routes, query_name, lambda limit: received.append(limit) or [])
+
+    def fake_query(limit):
+        received.append(limit)
+        return []
+
+    monkeypatch.setattr(routes, query_name, fake_query)
 
     query = {} if limit is None else {"limit": limit}
     response = client.get(endpoint, query_string=query)
