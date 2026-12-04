@@ -343,7 +343,7 @@ paths:
       operationId: listPopularCompounds
       tags: [Stats]
       summary: Most generated compounds
-      description: Retrieves the most frequently generated compounds based on recent generations.
+      description: Retrieves the most frequently generated compounds across all generation history.
       parameters:
         - $ref: "#/components/parameters/Limit"
       responses:
@@ -662,6 +662,12 @@ components:
             spectrumNonFiniteFrequency:
               value:
                 error: "Peak at m/z 1e+308 maps to a non-finite frequency with the modulo algorithm"
+            inverseDivisionByZero:
+              value:
+                error: "Inverse algorithm: peak at m/z=50.0 with shift=-50.0 produces division by zero. Try a different shift value."
+            zeroModulus:
+              value:
+                error: Modulus cannot be zero.
             invalidType:
               value:
                 error: Invalid offset. Must be a float.
