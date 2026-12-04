@@ -150,8 +150,8 @@ const InfoModal: React.FC = () => {
                   Sample Rate: Audio resolution (Hz)
                 </div>
                 <div className="ml-4 text-xs opacity-80">
-                  HQ: 32-bit float WAV instead of 16-bit; counts 5× toward the
-                  render size limit
+                  HQ: 32-bit float WAV instead of 16-bit; costs 5× in the render
+                  size check
                 </div>
               </div>
             </div>
@@ -170,13 +170,18 @@ const InfoModal: React.FC = () => {
                 when no input has focus
               </li>
               <li>
-                <kbd className="kbd kbd-xs">A S D F G H J K</kbd> play the
-                white keys, <kbd className="kbd kbd-xs">W</kbd>{" "}
-                <kbd className="kbd kbd-xs">E</kbd>{" "}
-                <kbd className="kbd kbd-xs">T</kbd>{" "}
-                <kbd className="kbd kbd-xs">Y</kbd>{" "}
-                <kbd className="kbd kbd-xs">U</kbd> the black keys. Disabled
-                while a text field has focus.
+                {["A", "S", "D", "F", "G", "H", "J", "K"].map((key) => (
+                  <kbd key={key} className="kbd kbd-xs mr-0.5">
+                    {key}
+                  </kbd>
+                ))}{" "}
+                play the white keys,{" "}
+                {["W", "E", "T", "Y", "U"].map((key) => (
+                  <kbd key={key} className="kbd kbd-xs mr-0.5">
+                    {key}
+                  </kbd>
+                ))}{" "}
+                the black keys. Disabled while a text field has focus.
               </li>
               <li>
                 Poly lets notes overlap; Mono stops the previous note. The
