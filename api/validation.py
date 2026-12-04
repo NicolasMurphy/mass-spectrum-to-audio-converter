@@ -37,6 +37,16 @@ def validate_number_range(value: float, param_name: str) -> None:
         raise ValueError(f"{param_name} must be between -1,000,000 and 1,000,000.")
 
 
+def parse_float(data: dict[str, Any], name: str, default: float) -> float:
+    value = data.get(name, default)
+    if isinstance(value, bool):
+        raise ValueError(f"Invalid {name}. Must be a float.")
+    try:
+        return float(value)
+    except (ValueError, TypeError):
+        raise ValueError(f"Invalid {name}. Must be a float.") from None
+
+
 @overload
 def validate_and_parse_parameters(
     data: dict[str, Any] | None,
@@ -60,7 +70,9 @@ def validate_and_parse_parameters(
 
     raw_sr = data.get("sample_rate")
     if raw_sr is not None:
-        if isinstance(raw_sr, float) or (isinstance(raw_sr, str) and "." in raw_sr):
+        if isinstance(raw_sr, (bool, float)) or (
+            isinstance(raw_sr, str) and "." in raw_sr
+        ):
             raise ValueError("Invalid sample_rate. Must be an integer.")
 
     compound = None
@@ -80,50 +92,29 @@ def validate_and_parse_parameters(
 
         compound = compound.strip()
 
-    try:
-        offset = float(data.get("offset", 300))
-    except (ValueError, TypeError):
-        raise ValueError("Invalid offset. Must be a float.") from None
+    offset = parse_float(data, "offset", 300)
     validate_number_range(offset, "offset")
 
-    try:
-        scale = float(data.get("scale", 100000))
-    except (ValueError, TypeError):
-        raise ValueError("Invalid scale. Must be a float.") from None
+    scale = parse_float(data, "scale", 100000)
     validate_number_range(scale, "scale")
 
-    try:
-        shift = float(data.get("shift", 1))
-    except (ValueError, TypeError):
-        raise ValueError("Invalid shift. Must be a float.") from None
+    shift = parse_float(data, "shift", 1)
     validate_number_range(shift, "shift")
 
-    try:
-        duration = float(data.get("duration", 5))
-    except (ValueError, TypeError):
-        raise ValueError("Invalid duration. Must be a float.") from None
+    duration = parse_float(data, "duration", 5)
 
     try:
         sample_rate = int(data.get("sample_rate", 44100))
     except (ValueError, TypeError):
         raise ValueError("Invalid sample_rate. Must be an integer.") from None
 
-    try:
-        factor = float(data.get("factor", 10))
-    except (ValueError, TypeError):
-        raise ValueError("Invalid factor. Must be a float.") from None
+    factor = parse_float(data, "factor", 10)
     validate_number_range(factor, "factor")
 
-    try:
-        modulus = float(data.get("modulus", 500))
-    except (ValueError, TypeError):
-        raise ValueError("Invalid modulus. Must be a float.") from None
+    modulus = parse_float(data, "modulus", 500)
     validate_number_range(modulus, "modulus")
 
-    try:
-        base = float(data.get("base", 100))
-    except (ValueError, TypeError):
-        raise ValueError("Invalid base. Must be a float.") from None
+    base = parse_float(data, "base", 100)
     validate_number_range(base, "base")
 
     hq = data.get("hq", False)
