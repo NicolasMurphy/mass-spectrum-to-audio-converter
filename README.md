@@ -57,7 +57,6 @@ This project uses spectrometry data derived from [MassBank Release 2025.05.1](ht
 
    ```bash
    cp .env.example .env
-
    ```
 
 4. **Start the application:**
@@ -70,7 +69,15 @@ This project uses spectrometry data derived from [MassBank Release 2025.05.1](ht
 
 5. **Access the application:**
 
-   Open your browser and go to: **http://localhost:5173**
+   Open your browser and go to: **http://localhost:5173** (the API runs on http://localhost:5001)
+
+6. **Run the checks:**
+
+   ```bash
+   make lint        # ruff, eslint, pyright, spectral
+   make test        # pytest inside the app container
+   make playwright  # end-to-end tests against the built app
+   ```
 
 ---
 
