@@ -99,12 +99,21 @@ test.describe("Custom Spectrum Mode", () => {
       name: "Spectrum Data",
     });
 
+    await expect(
+      page.getByRole("group", { name: "Input source" }).getByRole("button")
+    ).toHaveCount(2);
+    await expect(massbankTab).toHaveAttribute("aria-pressed", "true");
+    await expect(customTab).toHaveAttribute("aria-pressed", "false");
+
     await customTab.click();
     await expect(spectrumTextarea).toBeVisible();
+    await expect(customTab).toHaveAttribute("aria-pressed", "true");
+    await expect(massbankTab).toHaveAttribute("aria-pressed", "false");
 
     await massbankTab.click();
 
     await expect(compoundInput).toBeVisible();
     await expect(spectrumTextarea).not.toBeVisible();
+    await expect(massbankTab).toHaveAttribute("aria-pressed", "true");
   });
 });

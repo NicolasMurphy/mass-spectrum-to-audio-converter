@@ -26,14 +26,18 @@ export default function AudioResultsPanel({
     <>
       <SpectrumAnalyzer analyserNode={analyserNode} />
       <div className="flex justify-center my-4">
-        <div className="join">
+        <div role="group" aria-label="Voice mode" className="join">
           <button
+            type="button"
+            aria-pressed={!isMono}
             className={`join-item btn btn-sm ${!isMono ? "btn-active" : ""}`}
             onClick={() => setIsMono(false)}
           >
             Poly
           </button>
           <button
+            type="button"
+            aria-pressed={isMono}
             className={`join-item btn btn-sm ${isMono ? "btn-active" : ""}`}
             onClick={() => setIsMono(true)}
           >
