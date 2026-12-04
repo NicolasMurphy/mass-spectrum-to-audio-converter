@@ -89,13 +89,10 @@ test.describe("Page Initialization", () => {
 
     await test.step("help modal opens and closes", async () => {
       await page.getByRole("button", { name: "How to use this app" }).click();
-      await expect(
-        page.getByRole("heading", { name: "How to Use This App" })
-      ).toBeVisible();
-      await page.getByRole("button", { name: "✕" }).click();
-      await expect(
-        page.getByRole("heading", { name: "How to Use This App" })
-      ).not.toBeVisible();
+      const dialog = page.getByRole("dialog", { name: "How to Use This App" });
+      await expect(dialog).toBeVisible();
+      await dialog.getByRole("button", { name: "Close", exact: true }).click();
+      await expect(dialog).not.toBeVisible();
     });
   });
 });

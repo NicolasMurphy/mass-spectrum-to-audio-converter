@@ -117,6 +117,9 @@ test.describe("Audio Settings Validation", () => {
 
     await expect(page.getByText("Success!")).toBeVisible();
     await expect(page.locator("audio")).toBeVisible();
+    await expect(
+      page.getByRole("img", { name: "Live frequency spectrum of the playing audio" })
+    ).toBeVisible();
 
     await expect(
       page.getByRole("heading", { name: /Mass Spectrum Data/ })

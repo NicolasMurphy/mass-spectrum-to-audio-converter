@@ -2,14 +2,21 @@ import React from "react";
 
 const InfoModal: React.FC = () => {
   return (
-    <dialog id="info_modal" className="modal">
+    <dialog
+      id="info_modal"
+      className="modal"
+      aria-labelledby="info_modal_title"
+    >
       <div className="modal-box max-w-[80%] max-h-[80%]">
         <div className="flex justify-between items-center mb-4">
-          <h3 className="font-bold text-lg">How to Use This App</h3>
+          <h3 id="info_modal_title" className="font-bold text-lg">
+            How to Use This App
+          </h3>
           <form method="dialog">
             <button
               className="btn btn-sm btn-circle btn-ghost text-lg"
               title="Close"
+              aria-label="Close"
             >
               ✕
             </button>

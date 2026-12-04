@@ -192,6 +192,8 @@ export default function SpectrumAnalyzer({
     <div className="w-full h-20 lg:h-36 mt-4">
       <canvas
         ref={canvasRef}
+        role="img"
+        aria-label="Live frequency spectrum of the playing audio"
         className="w-full h-full rounded"
         style={{ display: "block" }}
       />
