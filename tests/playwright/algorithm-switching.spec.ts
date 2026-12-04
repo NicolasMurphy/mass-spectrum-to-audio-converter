@@ -12,8 +12,8 @@ test.describe("Algorithm Switching", () => {
       name: "Modulo: ((mz * factor) % modulus) + base",
     });
 
-    await page.getByText("Choline").first().click();
-    await waitForGenerate(page, () => page.locator("body").press("Enter"));
+    await page.getByRole("button", { name: "Choline", exact: true }).first().click();
+    await waitForGenerate(page, () => page.keyboard.press("Enter"));
     await expect(page.getByRole("cell", { name: "404.1000" })).toBeVisible();
 
     await inverseRadio.check();

@@ -102,12 +102,10 @@ function App() {
                   isLoading={audio.isLoading}
                   onSubmit={handleSubmit}
                 />
-                {audio.status && (
-                  <StatusMessage
-                    status={audio.status}
-                    isLoading={audio.isLoading}
-                  />
-                )}
+                <StatusMessage
+                  status={audio.status}
+                  isLoading={audio.isLoading}
+                />
                 {audio.compoundName &&
                   audio.accession &&
                   !isCustomCompound(audio.accession) && (
