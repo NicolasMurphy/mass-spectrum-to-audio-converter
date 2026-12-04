@@ -55,6 +55,33 @@ test.describe("Keyboard Navigation", () => {
     await expect(page.getByText(/Accession:/)).toBeVisible();
   });
 
+  test("pressing Enter on a sortable column header toggles its sort", async ({
+    page,
+    compoundInput,
+  }) => {
+    await compoundInput.fill("caffeine");
+    await waitForGenerate(page, () => page.keyboard.press("Enter"));
+
+    const mzHeader = page.getByRole("columnheader", { name: "m/z" });
+    const firstMz = page
+      .getByRole("table")
+      .first()
+      .locator("tbody tr")
+      .first()
+      .locator("td")
+      .first();
+    await expect(mzHeader).toHaveAttribute("aria-sort", "ascending");
+    await expect(firstMz).toHaveText("101.0000");
+
+    const mzButton = mzHeader.getByRole("button", { name: "m/z" });
+    await mzButton.focus();
+    await mzButton.press("Enter");
+
+    await expect(mzHeader).toHaveAttribute("aria-sort", "descending");
+    await expect(firstMz).toHaveText("636.0000");
+    await expect(mzButton).toBeFocused();
+  });
+
   test("pressing Enter on the Download WAV link does NOT start a new generation", async ({
     page,
     compoundInput,
