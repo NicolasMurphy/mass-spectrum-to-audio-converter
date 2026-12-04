@@ -44,10 +44,7 @@ test.describe("Microtonal tuning export", () => {
       ]);
 
       if (ext === "ascl") {
-        const reference = (261.63 * 2 ** (-200 / 1200)).toFixed(4);
-        expect(lines).toContain(
-          `! Reference: ${reference} Hz (C4 * lowest ratio)`
-        );
+        expect(lines).toContain("! Reference: 233.0858 Hz (C4 * lowest ratio)");
       }
     });
   }
