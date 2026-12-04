@@ -12,6 +12,9 @@ test.describe("Microtonal tuning export", () => {
     await page.getByRole("slider", { name: "W key cents" }).fill("100");
     await page.getByRole("slider", { name: "E key cents" }).fill("-200");
     await expect(
+      page.getByRole("slider", { name: "W key cents" })
+    ).toHaveAttribute("aria-valuetext", "+100 cents");
+    await expect(
       page.getByRole("slider", { name: "E key cents" })
     ).toHaveAttribute("aria-valuetext", "-200 cents");
   });
