@@ -192,6 +192,7 @@ export default function SpectrumAnalyzer({
     <div className="w-full h-20 lg:h-36 mt-4">
       <canvas
         ref={canvasRef}
+        aria-hidden="true"
         className="w-full h-full rounded"
         style={{ display: "block" }}
       />
