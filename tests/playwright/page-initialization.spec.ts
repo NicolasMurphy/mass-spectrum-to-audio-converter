@@ -22,10 +22,10 @@ test.describe("Page Initialization", () => {
 
     await test.step("compound search field", async () => {
       await expect(
-        page.getByRole("textbox", { name: "Compound Name" })
+        page.getByRole("combobox", { name: "Compound Name" })
       ).toBeVisible();
       await expect(
-        page.getByRole("textbox", { name: "Compound Name" })
+        page.getByRole("combobox", { name: "Compound Name" })
       ).toBeEmpty();
     });
 

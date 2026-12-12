@@ -6,7 +6,9 @@ test.describe("Compound Search", () => {
     page,
     compoundInput,
   }) => {
-    const suggestions = page.getByTestId("suggestion-list").locator("li");
+    const suggestions = page
+      .getByRole("listbox", { name: "Compound suggestions" })
+      .getByRole("option");
 
     await compoundInput.fill("2");
     await expect(suggestions).toHaveCount(50);

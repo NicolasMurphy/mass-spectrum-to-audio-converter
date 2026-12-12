@@ -17,7 +17,7 @@ export const test = base.extend<{
   ],
 
   compoundInput: async ({ page }, use) => {
-    await use(page.getByRole("textbox", { name: "Compound Name" }));
+    await use(page.getByRole("combobox", { name: "Compound Name" }));
   },
 
   generateButton: async ({ page }, use) => {
